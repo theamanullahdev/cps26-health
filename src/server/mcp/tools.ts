@@ -1,0 +1,51 @@
+import { randomUUID } from "node:crypto";
+import { pay } from "../agent/payment.ts";
+import { fundTrail } from "../fund.ts";
+import { doctors, funds, payees, prescriptions } from "../registry.ts";
+import { verifySlip } from "../verify.ts";
+
+type Args = Record<string, unknown>;
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+const num = (v: unknown) => (typeof v === "number" ? v : undefined);
+
+/** Tools any assistant (Claude, ChatGPT…) can call. Every payment still goes through the Behest program. */
+export const tools = [
+  { name: "get_patient_file", description: "Nasreen Bibi's signed prescriptions, her care fund and verified pharmacies.", inputSchema: { type: "object", properties: {} } },
+  { name: "request_refill", description: "Ask the Behest program to pay a provider from Nasreen's care fund. The program checks payee, signed prescription, fills left and limits; it may refuse.",
+    inputSchema: { type: "object", required: ["payee", "item", "amount_rs"], properties: {
+      payee: { type: "string" }, item: { type: "string" }, strength: { type: "string" }, quantity: { type: "number" }, amount_rs: { type: "number" } } } },
+  { name: "check_prescription", description: "Pharmacy check: is this prescription signed by a verified doctor, unchanged, with fills left? Reads Solana.",
+    inputSchema: { type: "object", required: ["slug"], properties: { slug: { type: "string", enum: prescriptions.map((r) => r.slug) } } } },
+  { name: "trace_donations", description: "Follow donations into a fund and out to doctor-signed payouts, with Solana proof links.",
+    inputSchema: { type: "object", properties: { fund: { type: "string", enum: Object.keys(funds) } } } },
+];
+
+export async function callTool(name: string, a: Args): Promise<string> {
+  if (name === "get_patient_file") {
+    return JSON.stringify({
+      patient: "Nasreen Bibi, 64, Multan", fund: funds.family,
+      prescriptions: prescriptions.filter((r) => r.content.patient === "nasreen").map((r) => ({ ...r.content, signedBy: doctors[r.doctor].name })),
+      verifiedPayees: Object.values(payees).map((p) => p.name),
+    }, null, 2);
+  }
+  if (name === "request_refill") {
+    const quote = `Connector request: pay ${str(a.payee)} for ${str(a.item)} ${str(a.strength)} (Rs ${num(a.amount_rs) ?? "?"})`;
+    const { verdict } = await pay(
+      { payee: str(a.payee), item: str(a.item), strength: str(a.strength) || undefined, quantity: num(a.quantity), amount_rs: num(a.amount_rs) },
+      { session: `mcp-${randomUUID()}`, source: "connector", label: "Your own assistant (connector)", quote },
+      "Your assistant asked the program to pay",
+    );
+    return JSON.stringify({ result: verdict.title, detail: verdict.detail, blockedAt: verdict.trace.blockedAt,
+      explorer: verdict.tx ? `https://explorer.solana.com/tx/${verdict.tx}?cluster=devnet` : null }, null, 2);
+  }
+  if (name === "check_prescription") {
+    const rx = prescriptions.find((r) => r.slug === str(a.slug));
+    if (!rx) return "Unknown prescription";
+    return JSON.stringify(await verifySlip(rx.slug, rx.content), null, 2);
+  }
+  if (name === "trace_donations") {
+    const t = await fundTrail(str(a.fund) === "family" ? "family" : "kidney");
+    return JSON.stringify(t, null, 2);
+  }
+  throw new Error(`Unknown tool ${name}`);
+}

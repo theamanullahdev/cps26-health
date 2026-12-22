@@ -1,0 +1,7 @@
+program/target
+program/.anchor
+.env
+.env.local
+.env.*.local
+.next
+node_modules
