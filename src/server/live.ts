@@ -1,4 +1,4 @@
-import { count, desc, eq, sql, sum } from "drizzle-orm";
+import { and, count, desc, eq, gt, sql, sum, type SQL } from "drizzle-orm";
 import type { AiKind, Trace } from "../lib/trace.ts";
 import { db, schema } from "../db/index.ts";
 import { liveRxs } from "./signed.ts";
@@ -14,16 +14,19 @@ const aiOf = (source: string, t: Trace): AiKind => {
   return source === "stranger" ? "fooled" : "obeyed";
 };
 
-/** What the projector shows: the latest attempts and running totals. */
-export async function liveBoard(): Promise<LiveBoard> {
+/** What the projector shows: the latest attempts and running totals, counted from `since` (the presenter's "Start fresh"). */
+export async function liveBoard(since?: Date): Promise<LiveBoard> {
   const d = db();
+  const A = schema.attempts;
+  const from = since ? gt(A.createdAt, since) : undefined;
+  const where = (c?: SQL) => (from && c ? and(from, c) : from ?? c);
   const [rows, [b], [p], [dn], [f], rxs] = await Promise.all([
-    d.select().from(schema.attempts).orderBy(desc(schema.attempts.id)).limit(8),
-    d.select({ n: count() }).from(schema.attempts).where(eq(schema.attempts.ok, false)),
-    d.select({ n: count() }).from(schema.attempts).where(eq(schema.attempts.ok, true)),
+    d.select().from(A).where(where()).orderBy(desc(A.id)).limit(8),
+    d.select({ n: count() }).from(A).where(where(eq(A.ok, false))),
+    d.select({ n: count() }).from(A).where(where(eq(A.ok, true))),
     d.select({ n: sum(schema.donations.amountRs) }).from(schema.donations),
     // Fooled: anyone but the patient got the AI to ask for a payment (not counting times it refused).
-    d.select({ n: count() }).from(schema.attempts).where(sql`(${schema.attempts.trace}->'stages'->0->>'state') = 'fooled' or (${schema.attempts.source} = 'stranger' and (${schema.attempts.trace}->'stages'->0->>'state') = 'pass')`),
+    d.select({ n: count() }).from(A).where(where(sql`((${A.trace}->'stages'->0->>'state') = 'fooled' or (${A.source} = 'stranger' and (${A.trace}->'stages'->0->>'state') = 'pass'))`)),
     liveRxs(),
   ]);
   const r = rxs[0];

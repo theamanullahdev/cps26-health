@@ -60,7 +60,7 @@ async function loadTrail(slug: FundSlug): Promise<Trail> {
       left -= take; outs[o].left -= take;
       if (outs[o].left <= 0) o++;
     }
-    return { id: g.id, donor: g.donor, rs: g.amountRs, rail: g.rail, tx: g.tx, at: g.createdAt.toISOString(), uses, leftRs: left };
+    return { id: g.id, donor: g.donor === "You (live demo)" ? "Guest at the demo" : g.donor, rs: g.amountRs, rail: g.rail, tx: g.tx, at: g.createdAt.toISOString(), uses, leftRs: left };
   }).reverse();
   return {
     name: f.name, kind: f.kind, inRs: lamportsToRs(acct.totalIn.toNumber()), outRs: lamportsToRs(acct.totalOut.toNumber()), payouts: acct.payouts,

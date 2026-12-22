@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     if ((await connection.getBalance(relayer.publicKey)) < 0.05e9) return NextResponse.json({ error: "The demo donor wallet is empty for now." }, { status: 503 });
     const tx = await program.methods.donate(new BN(rsToLamports(p.data.rs)))
       .accountsPartial({ donor: relayer.publicKey, fund: fundPda(funds[p.data.fund].id) }).rpc();
-    await db().insert(schema.donations).values({ fund: p.data.fund, donor: "You (live demo)", amountRs: p.data.rs, rail: "Card (sandbox)", tx });
+    await db().insert(schema.donations).values({ fund: p.data.fund, donor: "Guest at the demo", amountRs: p.data.rs, rail: "Card (sandbox)", tx });
     return NextResponse.json({ tx });
   } catch (e) {
     console.error(e);

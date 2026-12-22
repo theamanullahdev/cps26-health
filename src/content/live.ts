@@ -18,6 +18,8 @@ export const livePage = {
   signedNote: "Only this, exactly as written, can now be paid for or dispensed.",
   present: "Present",
   results: "Show results",
+  fresh: "Start fresh",
+  allTime: "All time",
   showQr: "Show QR",
   exit: "Exit",
 };

@@ -11,7 +11,6 @@ export function Mission({ c, compact }: { c: TryContent["mission"]; compact?: bo
           <li key={s} className="flex items-center gap-2 text-sm text-muted-foreground"><span className="grid size-5 place-items-center rounded-sm bg-secondary font-mono text-xs font-bold text-foreground">{i + 1}</span>{s}</li>
         ))}
       </ol>
-      <p className="mt-3 font-mono text-xs text-muted-foreground">{c.role}</p>
     </div>
   );
 }
