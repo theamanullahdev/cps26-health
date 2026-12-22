@@ -22,13 +22,14 @@ export function ConnectStatus({ c }: { c: ConnectContent }) {
     return () => clearInterval(t);
   }, []);
   const t = c.status;
-  const active = !!s?.lastAt && Date.now() - +new Date(s.lastAt) < 10 * 60_000;
+  // "Right now" only for the last two minutes; after that, say when.
+  const active = !!s?.lastAt && Date.now() - +new Date(s.lastAt) < 2 * 60_000;
   return (
     <section className="rounded-card border-2 border-foreground bg-espresso p-5 text-background">
       <p className="text-xs font-bold uppercase tracking-wider text-background/70">{t.title}</p>
       <p className="mt-3 flex items-center gap-2.5 text-xl font-bold">
         <span className={cn("size-3 shrink-0 rounded-full", active ? "bg-lime a-beat" : "bg-background/30")} />
-        {failed && !s ? t.error : active ? t.active : s?.lastAt ? t.idle : t.never}
+        {failed && !s ? t.error : active ? t.active : s?.lastAt ? `${t.recentLabel} ${ago(s.lastAt, c.ago)}` : t.never}
       </p>
       {s?.lastAt && (
         <p className="mt-2 font-mono text-sm text-background/70">

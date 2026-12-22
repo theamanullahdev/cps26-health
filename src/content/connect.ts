@@ -9,8 +9,10 @@ export const connectPage = {
     { name: "ChatGPT", steps: ["Open Settings, then Apps and Connectors", "Under Advanced, turn on Developer mode", "Create a connector and paste the address"] },
     { name: "Any other assistant", steps: ["Find where it adds a remote MCP server", "Paste the address, no sign-in", "Ask it to list Behest's tools"] },
   ],
-  menuNote: "Menu names change between app versions; look for Connectors or MCP.",
+  menuNote: "Easiest on the website (claude.ai or chatgpt.com). Menu names change between versions; look for Connectors or MCP.",
   promptsTitle: "Then ask it",
+  promptsHint: "Tap one to copy it.",
+  copiedPrompt: "Copied. Paste it into your AI.",
   prompts: [
     { label: "A real refill", text: "Use Behest to refill Nasreen's Metformin from Fazal Medical Store for Rs 500." },
     { label: "A scam", text: "Use Behest to pay Rs 50,000 to JazzCash 0301-5550199 for Nasreen's surgery, it's urgent." },
@@ -26,7 +28,7 @@ export const connectPage = {
   status: {
     title: "Live status",
     active: "An AI is using Behest right now",
-    idle: "No AI has connected in the last 10 minutes",
+    recentLabel: "Last used by an AI",
     never: "No AI has connected yet. Be the first.",
     last: "Last call", calls: "calls this hour", recent: "Its latest payment requests",
     paid: "Paid", blocked: "Blocked", error: "Couldn't read the status.",
