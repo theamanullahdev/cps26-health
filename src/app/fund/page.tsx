@@ -4,7 +4,8 @@ import { fundTrail } from "@/server/fund";
 
 export const dynamic = "force-dynamic";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
-  const fund = (await searchParams).f === "family" ? "family" : "kidney";
-  return <FundPage c={fundPage} t={await fundTrail(fund)} fund={fund} />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ f?: string; t?: string }> }) {
+  const q = await searchParams;
+  const fund = q.f === "family" ? "family" : "kidney";
+  return <FundPage c={fundPage} t={await fundTrail(fund, !!q.t)} fund={fund} />;
 }

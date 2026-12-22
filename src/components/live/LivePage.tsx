@@ -5,41 +5,48 @@ import type { LiveContent } from "@/content/live";
 import { Headline } from "./Headline";
 import { useBoard } from "./useBoard";
 
-/** Projector board. "Present" covers the site chrome and asks for full screen. */
+/** Projector board. The QR sits centre stage, black on white, until people have scanned; then switch to results. */
 export function LivePage({ c }: { c: LiveContent }) {
   const board = useBoard();
   const [present, setPresent] = useState(false);
+  const [scan, setScan] = useState(true);
   const toggle = () => {
     setPresent((p) => !p);
     if (!present) document.documentElement.requestFullscreen?.().catch(() => {});
     else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   };
   const latest = board?.attempts[0];
+  const shell = `${present ? "fixed inset-0 z-[100]" : "min-h-svh pt-16"} bg-espresso text-background p-4 md:p-8 overflow-hidden`;
   return (
-    <main className={`${present ? "fixed inset-0 z-[100]" : "min-h-svh pt-20"} bg-espresso text-background p-6 md:p-10 grid md:grid-cols-[1fr_300px] gap-8 overflow-auto`}>
-      <section className="flex flex-col justify-center min-h-[50svh]">
-        {latest ? <Headline a={latest} c={c} /> : <p className="display text-4xl opacity-60">{c.waiting}</p>}
-      </section>
-      <aside className="flex flex-col gap-6">
-        <div className="bg-background text-ink rounded-[var(--radius-card)] p-4">
-          <Qr path="/try" label={c.scan} className="w-full aspect-square" />
-          <p className="mt-3 font-semibold leading-tight">{c.scan}</p>
-          <p className="font-mono text-xs opacity-70">{c.scanSub}</p>
-        </div>
-        {board && (
-          <dl className="grid grid-cols-3 md:grid-cols-1 gap-3 font-mono">
-            {([["blocked", board.blocked], ["paid", board.paid], ["donated", `Rs ${board.donatedRs.toLocaleString("en-PK")}`]] as const).map(([k, v]) => (
-              <div key={k} className="border border-background/20 r-in p-3"><dt className="text-xs opacity-60">{c.totals[k]}</dt><dd className="text-2xl">{v}</dd></div>
+    <main className={shell}>
+      <div className="absolute right-4 bottom-4 z-10 flex gap-2 text-sm">
+        <button onClick={() => setScan((s) => !s)} className="bg-background text-ink r-in px-3 py-1">{scan ? c.results : c.showQr}</button>
+        <button onClick={toggle} className="border border-background/40 r-in px-3 py-1">{present ? c.exit : c.present}</button>
+      </div>
+      {scan ? (
+        <section className="h-full min-h-[80svh] flex flex-col items-center justify-center gap-4 text-center">
+          <p className="display text-[clamp(2rem,4.5vw,4.5rem)]">{c.scan}</p>
+          <div className="bg-white p-[2vmin] rounded-[var(--radius-card)]">
+            <Qr path="/try" label={c.scan} className="block w-[min(68vh,80vw)] aspect-square [&_svg]:w-full [&_svg]:h-full [&_rect]:fill-white [&_path]:fill-black" />
+          </div>
+          <p className="font-mono text-[clamp(1rem,2vw,1.75rem)]">{c.scanSub}</p>
+        </section>
+      ) : (
+        <div className="grid md:grid-cols-[1fr_280px] gap-8 h-full min-h-[80svh]">
+          <section className="flex flex-col justify-center">
+            {latest ? <Headline a={latest} c={c} /> : <p className="display text-4xl opacity-60">{c.waiting}</p>}
+          </section>
+          <aside className="flex flex-col gap-4 justify-center">
+            {board && (["blocked", "paid", "donated"] as const).map((k) => (
+              <div key={k} className="border border-background/20 r-in p-3 font-mono">
+                <p className="text-xs opacity-60">{c.totals[k]}</p>
+                <p className="text-3xl">{k === "donated" ? `Rs ${board.donatedRs.toLocaleString("en-PK")}` : board[k]}</p>
+              </div>
             ))}
-          </dl>
-        )}
-        <ul className="text-sm space-y-1 font-mono opacity-80">
-          {board?.attempts.slice(1, 6).map((a) => (
-            <li key={a.id} className="truncate"><span className={a.ok ? "text-lime" : ""}>{a.ok ? "PAID" : "BLOCKED"}</span> · {a.quote}</li>
-          ))}
-        </ul>
-        <button onClick={toggle} className="mt-auto self-start border border-background/40 r-in px-3 py-1 text-sm">{present ? c.exit : c.present}</button>
-      </aside>
+            <div className="bg-white p-2 r-in w-32 self-start"><Qr path="/try" label={c.scan} className="block w-full aspect-square" /></div>
+          </aside>
+        </div>
+      )}
     </main>
   );
 }

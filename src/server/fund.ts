@@ -14,7 +14,19 @@ const rxBy = new Map(prescriptions.map((r) => [rxAddress(r.slug).toBase58(), r])
 const payeeBy = new Map<string, string>(Object.values(payees).map((p) => [p.key, p.name]));
 
 /** Follow every rupee: donations in, receipts out, matched first in, first out. All payouts read from Solana. */
-export async function fundTrail(slug: FundSlug): Promise<Trail> {
+const cache = new Map<FundSlug, { at: number; trail: Promise<Trail> }>();
+
+/** Public devnet RPC is slow at scanning accounts; reuse a trail for 15 s, and drop it after a donation. */
+export function fundTrail(slug: FundSlug, fresh = false): Promise<Trail> {
+  const hit = cache.get(slug);
+  if (!fresh && hit && Date.now() - hit.at < 15_000) return hit.trail;
+  const trail = loadTrail(slug);
+  cache.set(slug, { at: Date.now(), trail });
+  trail.catch(() => cache.delete(slug));
+  return trail;
+}
+
+async function loadTrail(slug: FundSlug): Promise<Trail> {
   const f = funds[slug];
   const { program } = chain();
   const key = fundPda(f.id);

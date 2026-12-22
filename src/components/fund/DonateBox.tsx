@@ -14,7 +14,7 @@ export function DonateBox({ fund, c }: { fund: string; c: FundContent["donate"] 
     const res = await fetch("/api/donate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fund, rs: 1000 }) }).catch(() => null);
     const r = await res?.json().catch(() => null);
     if (!res?.ok) { setState("error"); setMsg(r?.error ?? "Network error"); return; }
-    setState("done"); router.refresh();
+    setState("done"); router.replace(`/fund?f=${fund}&t=${Date.now()}`, { scroll: false });
   };
   return (
     <div className="rounded-card bg-lime p-4 text-ink">

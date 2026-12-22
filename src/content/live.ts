@@ -11,6 +11,8 @@ export const livePage = {
   stages: { ai: "the AI", payee: "verified payee", prescription: "signed prescription", refills: "refills left", limit: "fund limit", program: "Solana program" } as Record<string, string>,
   sources: { stranger: "Stranger", patient: "Patient", connector: "Own AI (connector)" } as Record<string, string>,
   present: "Present",
+  results: "Show results",
+  showQr: "Show QR",
   exit: "Exit",
 };
 export type LiveContent = typeof livePage;
