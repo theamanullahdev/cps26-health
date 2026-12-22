@@ -7,7 +7,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:push": "node --env-file=.env.local ./node_modules/drizzle-kit/bin.cjs push --force",
+    "seed:chain": "node --env-file=.env.local --experimental-strip-types scripts/seed-chain.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

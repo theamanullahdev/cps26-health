@@ -1,45 +1,25 @@
+/** Slips as the pharmacist sees them. The "edited" one was changed after signing; the chain decides. */
 export const verifyPage = {
-  preview: "Preview: sample prescriptions, no chain yet",
+  network: "Reads Solana devnet live",
   title: "Pharmacy check",
   intro: "Scan the patient's QR before handing over medicine. Behest checks the chain, not the paper.",
   scan: "Scan",
   scanning: "Checking Solana…",
   reset: "Scan another",
+  okVerdict: "Dispense",
+  noVerdict: "Do not dispense",
+  okNote: "Signed by a verified doctor, unchanged, and fills remain.",
+  noNote: "This slip fails a check on chain. Do not hand over the medicine.",
+  explorer: "See the prescription on Solana Explorer ↗",
   cases: [
-    {
-      key: "ok", tab: "Valid", patient: "Patient #4F2A", doctor: "Dr. Ayesha Khan · PMDC 61***-P",
-      item: "Metformin 500 mg · twice daily · 60 tablets", refills: "Refill 2 of 3",
-      ok: true, verdict: "Dispense", note: "Signed, unchanged, and not filled anywhere this month.",
-      checks: [
-        ["pass", "Doctor's key is on the verified list"],
-        ["pass", "Fingerprint matches the one anchored on 2 Dec"],
-        ["pass", "1 of 3 refills used, last at Fazal Medical Store"],
-        ["pass", "Authorization receipt found · Rs 2,350 settled"],
-      ],
-    },
-    {
-      key: "edited", tab: "Edited", patient: "Patient #91C0", doctor: "Dr. Ayesha Khan · PMDC 61***-P",
-      item: "Alprazolam 1 mg · 90 tablets", refills: "Refill 1 of 2",
-      ok: false, verdict: "Do not dispense", note: "Someone changed the slip after the doctor signed it.",
-      checks: [
-        ["pass", "Doctor's key is on the verified list"],
-        ["fail", "Fingerprint does not match: signed version said 0.25 mg × 30"],
-        ["skip", "Refills not checked"],
-        ["skip", "No receipt for this version"],
-      ],
-    },
-    {
-      key: "twice", tab: "Filled twice", patient: "Patient #3B77", doctor: "Dr. Imran Sheikh · PMDC 44***-P",
-      item: "Codeine linctus 120 ml", refills: "Single fill",
-      ok: false, verdict: "Do not dispense", note: "Already filled at another pharmacy two days ago.",
-      checks: [
-        ["pass", "Doctor's key is on the verified list"],
-        ["pass", "Fingerprint matches"],
-        ["fail", "Single fill already used at Care Plus Pharmacy, 19 Dec 16:42"],
-        ["skip", "No new receipt can be written"],
-      ],
-    },
-  ] as const,
+    { key: "ok", tab: "Valid", slug: "metformin", patientLabel: "Nasreen Bibi · #4F2A", doctor: "Dr. Ayesha Khan",
+      slip: { patient: "nasreen", item: "Metformin", strength: "500 mg", dose: "1 tablet twice daily", quantity: 60, fills: 12 } },
+    { key: "edited", tab: "Edited", slug: "alprazolam", patientLabel: "Patient #91C0", doctor: "Dr. Ayesha Khan",
+      slip: { patient: "91c0", item: "Alprazolam", strength: "1 mg", dose: "1 tablet at night", quantity: 90, fills: 2 } },
+    { key: "twice", tab: "Filled already", slug: "tramadol", patientLabel: "Nasreen Bibi · #4F2A", doctor: "Dr. Ayesha Khan",
+      slip: { patient: "nasreen", item: "Tramadol", strength: "50 mg", dose: "1 tablet at night when needed", quantity: 10, fills: 1 } },
+  ],
 };
 
 export type VerifyContent = typeof verifyPage;
+export type SlipCase = VerifyContent["cases"][number];

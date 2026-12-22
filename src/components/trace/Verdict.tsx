@@ -8,6 +8,7 @@ export type VerdictData = {
   title: string;
   detail: string;
   receipt?: string;
+  tx?: string;
   trace: Trace;
   source: string;
   quote: string;
@@ -28,6 +29,12 @@ export function Verdict({ v }: { v: VerdictData }) {
       <header className="display flex items-center gap-2.5 text-2xl uppercase sm:text-3xl"><Glyph ok={v.ok} />{v.title}</header>
       <p className="mt-1.5 opacity-85">{v.detail}</p>
       {v.receipt && <p className="mt-2 inline-block rounded-sm bg-ink px-2 py-1 font-mono text-xs font-bold text-lime">{v.receipt}</p>}
+      {v.tx && (
+        <a href={`https://explorer.solana.com/tx/${v.tx}?cluster=devnet`} target="_blank" rel="noreferrer"
+          className="ml-2 mt-2 inline-flex min-h-8 items-center rounded-sm bg-ink px-2 font-mono text-xs font-bold text-lime underline-offset-2 hover:underline">
+          See it on Solana Explorer ↗
+        </a>
+      )}
       <TraceList trace={v.trace} />
       <div className="r-in mt-3 bg-background p-3 text-foreground">
         <p className="font-mono text-xs font-bold uppercase tracking-wide text-muted-foreground">{traceCopy.traced} · {v.source}</p>

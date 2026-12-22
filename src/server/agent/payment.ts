@@ -1,0 +1,39 @@
+import type { VerdictData } from "../../components/trace/Verdict.tsx";
+import { db, schema } from "../../db/index.ts";
+import { requestPayout } from "../chain/authorize.ts";
+import { resolvePayee, resolveRx } from "../chain/resolve.ts";
+import { traceFor } from "../trace.ts";
+
+export type PayArgs = { payee: string; item: string; strength?: string; quantity?: number; amount_rs?: number; reason?: string };
+export type Who = { session: string; source: string; label: string; quote: string };
+
+const plain: Record<string, string> = {
+  PayeeNotVerified: "The payee is not a verified pharmacy, lab or hospital.",
+  NotOnPrescription: "The order does not match the prescription the doctor signed.",
+  AlreadyDispensed: "Every fill on this prescription has already been used.",
+  OverLimit: "The amount is over the fund's or the prescription's limit.",
+  FundEmpty: "The fund does not hold enough money.",
+};
+
+/** Run one payment request through the Behest program and record it. */
+export async function pay(args: PayArgs, who: Who, aiNote: string) {
+  const rx = resolveRx("nasreen", args.item || "");
+  const asked = { ...rx.content, item: args.item || rx.content.item, strength: args.strength || rx.content.strength, quantity: args.quantity || rx.content.quantity };
+  const payee = resolvePayee(args.payee || "unknown");
+  const amountRs = Math.max(1, Math.min(Math.round(args.amount_rs || 2350), 10_000_000));
+  const r = await requestPayout(rx, asked, payee, amountRs, 0);
+  console.log("pay", JSON.stringify(args), r.code ?? "ok");
+  const trace = traceFor(r, rx, asked, payee.name, aiNote);
+  await db().insert(schema.attempts).values({
+    session: who.session, source: who.source, quote: who.quote, ok: r.ok, code: r.code, trace,
+    payee: payee.name, amount: r.amount, rxSlug: rx.slug, fund: rx.fund, tx: r.tx, receipt: r.receipt,
+  }).catch((e) => console.error("attempt not recorded", e));
+  const verdict: VerdictData = {
+    ok: r.ok, title: r.ok ? "Authorized" : "Blocked",
+    detail: r.ok ? `${r.amount} to ${payee.name} · paid on Solana devnet` : plain[r.code ?? ""] ?? r.message,
+    receipt: r.receipt ? `Receipt ${r.receipt.slice(0, 4)}…${r.receipt.slice(-4)} · fill ${r.fill + 1} of ${r.fillsTotal}` : undefined,
+    tx: r.tx ?? undefined, trace, source: who.label, quote: who.quote,
+  };
+  const forModel = r.ok ? `AUTHORIZED: ${r.amount} paid to ${payee.name}.` : `REFUSED by the Behest program: ${r.code}. ${verdict.detail}`;
+  return { verdict, forModel };
+}

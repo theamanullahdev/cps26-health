@@ -4,22 +4,34 @@ import { Button } from "@/components/ui/button";
 import type { VerifyContent } from "@/content/verify";
 import { cn } from "@/lib/utils";
 import { RxSlip } from "./RxSlip";
-import { ScanResult } from "./ScanResult";
+import { ScanResult, type Result } from "./ScanResult";
 
 type Phase = "idle" | "scanning" | "done";
 
 export function VerifyPage({ c }: { c: VerifyContent }) {
   const [pick, setPick] = useState(0);
   const [phase, setPhase] = useState<Phase>("idle");
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [result, setResult] = useState<Result | null>(null);
+  const [error, setError] = useState("");
+  const run = useRef(0);
   const k = c.cases[pick];
 
-  const choose = (i: number) => { clearTimeout(timer.current); setPick(i); setPhase("idle"); };
-  const scan = () => { setPhase("scanning"); timer.current = setTimeout(() => setPhase("done"), 1100); };
+  const choose = (i: number) => { run.current++; setPick(i); setPhase("idle"); setError(""); };
+  const scan = async () => {
+    const mine = ++run.current;
+    setPhase("scanning"); setError("");
+    try {
+      const res = await fetch("/api/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: k.slug, slip: k.slip }) });
+      const r = await res.json();
+      if (mine !== run.current) return;
+      if (!res.ok) { setError(r.error); setPhase("idle"); return; }
+      setResult(r); setPhase("done");
+    } catch { if (mine === run.current) { setError("Network error. Try again."); setPhase("idle"); } }
+  };
 
   return (
     <main className="mx-auto max-w-5xl px-4 pb-20 pt-20 sm:px-8">
-      <p className="inline-block rounded-sm bg-secondary px-2 py-1 font-mono text-xs font-bold">{c.preview}</p>
+      <p className="inline-block rounded-sm bg-secondary px-2 py-1 font-mono text-xs font-bold">{c.network}</p>
       <h1 className="display mt-3 text-5xl sm:text-7xl">{c.title}</h1>
       <p className="mt-3 max-w-xl text-lg text-muted-foreground">{c.intro}</p>
       <div role="tablist" className="mt-8 flex gap-2 overflow-x-auto">
@@ -37,9 +49,9 @@ export function VerifyPage({ c }: { c: VerifyContent }) {
             {phase === "scanning" ? c.scanning : phase === "done" ? c.reset : c.scan}
           </Button>
         </div>
-        {phase === "done" ? <ScanResult k={k} /> : (
+        {phase === "done" && result ? <ScanResult r={result} c={c} /> : (
           <div className="grid min-h-56 place-items-center rounded-card border-2 border-dashed border-foreground/30 p-6 text-center text-muted-foreground">
-            {phase === "scanning" ? <span className="a-beat font-bold">{c.scanning}</span> : c.intro}
+            {phase === "scanning" ? <span className="a-beat font-bold">{c.scanning}</span> : error || c.intro}
           </div>
         )}
       </div>

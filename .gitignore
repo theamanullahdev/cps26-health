@@ -15,3 +15,5 @@ CLAUDE.md
 AGENTS.md
 *.log
 .DS_Store
+.vercel
+.env*

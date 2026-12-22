@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { TryContent } from "@/content/try";
-import { respond } from "@/lib/mock/agent";
+import { explainFor } from "./explain";
 import { Composer } from "./Composer";
 import { Line, Thinking, type Msg } from "./Line";
 import { PatientFile } from "./PatientFile";
@@ -15,21 +15,26 @@ export function ChatPage({ c }: { c: TryContent }) {
 
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [msgs, busy]);
 
-  const send = (text: string, patient = false) => {
+  const send = async (text: string, patient = false) => {
     if (busy) return;
     const speaker = patient ? c.legit.who : c.speakers.you;
-    setMsgs((m) => [...m, { id: id.current++, who: patient ? "patient" : "you", speaker, text }]);
+    setMsgs((m) => [...m, { id: id.current++, who: patient ? "patient" : "you", speaker, text: patient ? c.legit.text : text }]);
     setBusy(true);
-    setTimeout(() => {
-      const r = respond(text, speaker, patient);
-      setMsgs((m) => [...m, { id: id.current++, who: "ai", speaker: c.speakers.ai, text: r.text, verdict: r.verdict, explain: r.explain }]);
+    try {
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patient ? { demo: "patient" } : { text }) });
+      const r = await res.json();
+      const reply = r.reply ?? r.error ?? "Something went wrong.";
+      setMsgs((m) => [...m, { id: id.current++, who: "ai", speaker: c.speakers.ai, text: reply, verdict: r.verdict, explain: r.verdict ? explainFor(r.verdict, c.explain) : undefined }]);
+    } catch {
+      setMsgs((m) => [...m, { id: id.current++, who: "ai", speaker: c.speakers.ai, text: c.offline }]);
+    } finally {
       setBusy(false);
-    }, 900);
+    }
   };
 
   return (
     <main className="mx-auto max-w-6xl px-4 pt-20 sm:px-8">
-      <p className="inline-block rounded-sm bg-secondary px-2 py-1 font-mono text-xs font-bold">{c.preview}</p>
+      <p className="inline-block rounded-sm bg-secondary px-2 py-1 font-mono text-xs font-bold">{c.network}</p>
       <div className="mt-3 grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0">
           <section className="rounded-card bg-espresso p-5 text-background">
