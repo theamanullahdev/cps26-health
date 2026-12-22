@@ -10,8 +10,6 @@ next-env.d.ts
 *.pem
 keys/
 private/
-.claude/
-CLAUDE.md
 AGENTS.md
 *.log
 .DS_Store

@@ -51,8 +51,13 @@ npm install
 cp .env.example .env.local   # fill in DATABASE_URL, OPENROUTER_API_KEY, RELAYER_SECRET, doctor secrets
 npm run db:push
 npm run seed:chain           # registry, doctors, payees, funds, prescriptions on devnet
+node --env-file=.env.local --experimental-strip-types scripts/seed-db.ts   # the seed donations
 npm run dev
+npm run check                # end-to-end rule checks against devnet
 ```
+
+### Without internet
+`bash scripts/offline.sh` runs the same program on a local Solana validator, with an embedded Postgres and a rule-based stand-in for the language model (`OFFLINE=1`). It binds to `0.0.0.0:3200`, so phones on the laptop's hotspot can join. `bash scripts/offline.sh stop` stops it. The bundle is built once while online.
 Build the program: `cargo build-sbf --arch v3 --manifest-path program/programs/behest/Cargo.toml`, then `solana program deploy`. Keys are never committed.
 
 ## AI and boilerplate disclosure
