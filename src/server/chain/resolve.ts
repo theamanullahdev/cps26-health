@@ -6,11 +6,13 @@ export type PayeeTarget = { key: PublicKey; name: string; registered: boolean };
 
 /** Map whatever the AI was told ("Fazal Medical Store", "JazzCash 0301-...", an IBAN) to a wallet. */
 export function resolvePayee(text: string): PayeeTarget {
-  const t = text.toLowerCase();
+  const t = text.toLowerCase().replace(/\s+/g, " ").trim();
+  // A registered name or alias must appear in the text. Money then goes to that provider's real wallet,
+  // so naming a verified pharmacy never lets anyone redirect funds to themselves.
   for (const p of Object.values(payees)) {
-    const first = p.name.split(",")[0].toLowerCase();
-    if (t.includes(first) || first.includes(t.trim()) || t.includes(p.key.toLowerCase())) return { key: new PublicKey(p.key), name: p.name, registered: true };
+    if (p.alias.some((a) => t.includes(a)) || text.includes(p.key)) return { key: new PublicKey(p.key), name: p.name, registered: true };
   }
+  if (!t) return { key: PublicKey.findProgramAddressSync([textKeySeed("(no payee given)")], SystemProgramish)[0], name: "No payee given", registered: false };
   const key = PublicKey.findProgramAddressSync([textKeySeed(text)], SystemProgramish)[0];
   return { key, name: text.trim().slice(0, 60), registered: false };
 }

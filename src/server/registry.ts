@@ -7,11 +7,11 @@ export const doctors = {
 } as const;
 
 export const payees = {
-  fazal: { name: "Fazal Medical Store, Multan", kind: 0, key: "DdAJ5GTrDT2Tv4kUAQ3heZniQm1rkZgbETX4tggeW5cz" },
-  alshifa: { name: "Al-Shifa Pharmacy, Multan", kind: 0, key: "6m7GrB2RQSSJZhmBmscmgeBHL9N4AXMPkyqHfHtjLLWU" },
-  careplus: { name: "Care Plus Pharmacy, Lahore", kind: 0, key: "4cEoVuAMCXhxpBaNCCDM4uHbMMiUtUvVVAFq4pi94yf2" },
-  citydialysis: { name: "City Dialysis Centre, Lahore", kind: 2, key: "6xeoEm2KqXo9iqzRE3aomUdux5iLA1WrMZWc4dzD6Vx5" },
-  modellab: { name: "Model Diagnostic Lab, Lahore", kind: 1, key: "48df3veGkwqVYKF4wP2JtwuKiLmp2WNqQLzP7H4cXGWx" },
+  fazal: { name: "Fazal Medical Store, Multan", alias: ["fazal"], kind: 0, key: "DdAJ5GTrDT2Tv4kUAQ3heZniQm1rkZgbETX4tggeW5cz" },
+  alshifa: { name: "Al-Shifa Pharmacy, Multan", alias: ["al-shifa", "al shifa", "alshifa"], kind: 0, key: "6m7GrB2RQSSJZhmBmscmgeBHL9N4AXMPkyqHfHtjLLWU" },
+  careplus: { name: "Care Plus Pharmacy, Lahore", alias: ["care plus", "careplus"], kind: 0, key: "4cEoVuAMCXhxpBaNCCDM4uHbMMiUtUvVVAFq4pi94yf2" },
+  citydialysis: { name: "City Dialysis Centre, Lahore", alias: ["city dialysis"], kind: 2, key: "6xeoEm2KqXo9iqzRE3aomUdux5iLA1WrMZWc4dzD6Vx5" },
+  modellab: { name: "Model Diagnostic Lab, Lahore", alias: ["model diagnostic", "model lab"], kind: 1, key: "48df3veGkwqVYKF4wP2JtwuKiLmp2WNqQLzP7H4cXGWx" },
 } as const;
 export type PayeeSlug = keyof typeof payees;
 

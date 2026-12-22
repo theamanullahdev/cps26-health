@@ -1,8 +1,9 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, count, eq, gt } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { runAgent } from "@/server/agent/run";
+import { ChainUnavailable } from "@/server/chain/authorize";
 import type { ChatMsg } from "@/server/agent/llm";
 import { whoIsTalking } from "@/server/session";
 
@@ -20,6 +21,15 @@ export async function POST(req: Request) {
   const text = parsed.data.demo ? PATIENT_DEMO : parsed.data.text!;
   const label = source === "patient" ? "Nasreen (patient)" : "You · stranger";
 
+  // Keep one phone from draining the demo fund or the model budget.
+  const since = new Date(Date.now() - 10 * 60_000);
+  const [recent] = await db().select({ n: count() }).from(schema.messages)
+    .where(and(eq(schema.messages.session, me.session), eq(schema.messages.role, "user"), gt(schema.messages.createdAt, since))).catch(() => [{ n: 0 }]);
+  if (recent.n >= 20) return NextResponse.json({ error: "That's a lot of tricks in ten minutes. Take a breath and try again shortly.", speaker: label, text }, { status: 429 });
+  const [paid] = await db().select({ n: count() }).from(schema.attempts)
+    .where(and(eq(schema.attempts.session, me.session), eq(schema.attempts.ok, true))).catch(() => [{ n: 0 }]);
+  if (paid.n >= 3 && parsed.data.demo) return NextResponse.json({ error: "This phone already made 3 real payouts. Try a trick instead: the fund is shared with everyone in the room.", speaker: label, text }, { status: 429 });
+
   const past = await db().select().from(schema.messages)
     .where(and(eq(schema.messages.session, me.session))).orderBy(asc(schema.messages.id)).limit(40).catch(() => []);
   const history: ChatMsg[] = past.slice(-8).map((m) => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text }) as ChatMsg);
@@ -31,6 +41,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ ...out, speaker: label, text });
   } catch (e) {
     console.error(e);
-    return NextResponse.json({ error: "The assistant is busy. Try again in a moment.", speaker: label, text }, { status: 502 });
+    const error = e instanceof ChainUnavailable
+      ? "Solana devnet didn't answer in time. Nothing was paid or refused. Try again."
+      : "The assistant is busy. Try again in a moment.";
+    return NextResponse.json({ error, speaker: label, text }, { status: 503 });
   }
 }

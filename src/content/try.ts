@@ -2,6 +2,7 @@ export const tryPage = {
   network: "Live on Solana devnet · demo rate 1 SOL = Rs 100,000 · no real money",
   offline: "I couldn't reach the server. Check your connection and try again.",
   explain: {
+    strangerOk: "You got it to pay. But look where the money went: her own verified pharmacy, for medicine her doctor signed, within the limit. You can't redirect a single rupee to yourself.",
     ok: "The request named a verified pharmacy, matched the prescription the doctor signed, had a fill left and stayed under the limit. The program paid the pharmacy and wrote a receipt anyone can check.",
     payee: "The assistant believed you and asked to pay. The program checked the payee: it is not a verified pharmacy, lab or hospital. No money moved, and your exact message is on record.",
     prescription: "The assistant believed you. The program compared the order with the prescription the doctor signed. A chat message can't change a signed prescription; only a new signature can.",

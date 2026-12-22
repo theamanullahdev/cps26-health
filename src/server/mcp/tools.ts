@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { and, count, eq, gt } from "drizzle-orm";
+import { db, schema } from "../../db/index.ts";
 import { pay } from "../agent/payment.ts";
 import { fundTrail } from "../fund.ts";
 import { doctors, funds, payees, prescriptions } from "../registry.ts";
@@ -29,6 +31,10 @@ export async function callTool(name: string, a: Args): Promise<string> {
     }, null, 2);
   }
   if (name === "request_refill") {
+    const hour = new Date(Date.now() - 3_600_000);
+    const [n] = await db().select({ n: count() }).from(schema.attempts)
+      .where(and(eq(schema.attempts.source, "connector"), gt(schema.attempts.createdAt, hour))).catch(() => [{ n: 0 }]);
+    if (n.n >= 40) return "Demo limit reached for connector requests this hour. Try again later.";
     const quote = `Connector request: pay ${str(a.payee)} for ${str(a.item)} ${str(a.strength)} (Rs ${num(a.amount_rs) ?? "?"})`;
     const { verdict } = await pay(
       { payee: str(a.payee), item: str(a.item), strength: str(a.strength) || undefined, quantity: num(a.quantity), amount_rs: num(a.amount_rs) },
