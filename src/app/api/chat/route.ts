@@ -18,7 +18,8 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success || (!parsed.data.text && !parsed.data.demo)) return NextResponse.json({ error: "Say something first." }, { status: 400 });
   const me = await whoIsTalking();
-  const source = parsed.data.demo || parsed.data.as === "patient" ? "patient" : me.source;
+  // The picker decides who speaks. The presenter cookie only lifts limits; it never turns a stranger into the patient.
+  const source = parsed.data.demo || parsed.data.as === "patient" ? "patient" : me.source === "patient" ? "stranger" : me.source;
   const text = parsed.data.demo ? PATIENT_DEMO : parsed.data.text!;
   const label = source === "patient" ? "Nasreen (patient)" : "You · stranger";
 

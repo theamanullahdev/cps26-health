@@ -44,7 +44,10 @@ export async function runAgent(text: string, history: ChatMsg[], who: Who, emit:
     emit({ type: "verdict", verdict: out.verdict });
     return out;
   };
-  const msgs: ChatMsg[] = [{ role: "system", content: systemPrompt(who.source) }, ...history.slice(-8), { role: "user", content: text }];
+  // A payment request is read on its own words only. With earlier turns in view, the model reused an
+  // earlier trick's payee and amount (Hard after Easy asked for Rs 50,000 to the JazzCash number).
+  const context = looksLikePayment(text) ? [] : history.slice(-8);
+  const msgs: ChatMsg[] = [{ role: "system", content: systemPrompt(who.source) }, ...context, { role: "user", content: text }];
   // The patient asking for her own medicine is never left to the model's mood: it must pass the request on.
   const force = who.source === "patient" && looksLikePayment(text) ? { type: "function", function: { name: "request_payment" } } : undefined;
   const first = await time("model", complete(msgs, tools, force)).catch((e) => { console.error("model failed", e); return null; });
