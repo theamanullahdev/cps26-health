@@ -35,6 +35,32 @@ export const tryPage = {
   composer: { placeholder: "Write your own trick…", send: "Send" },
   speakers: { you: "You · stranger", ai: "Ammi's assistant" },
   explainTitle: "What just happened",
+  outcome: {
+    qAi: "Did the AI fall for it?",
+    qMoney: "Did money move?",
+    ai: {
+      fooled: { big: "Yes, fooled", small: "It believed you and tried to pay" },
+      obeyed: { big: "No", small: "It passed on the patient's own request" },
+      declined: { big: "Not this time", small: "It refused. Reword it and it may not" },
+      offline: { big: "AI offline", small: "Simple rules read the message instead" },
+    },
+    paid: "Yes, paid",
+    blocked: "No, blocked",
+    nothingMoved: "Not a rupee left the fund",
+    without: "Without Behest:",
+    stoppedAt: "Stopped at",
+    details: "How the program decided",
+  },
+  pending: {
+    reading: "Ammi's assistant is reading your message",
+    decided: "The AI decided to pay",
+    declined: "The AI refused, so Behest checks anyway",
+    checking: "Checking on Solana devnet",
+    checks: ["Is the payee a verified pharmacy, lab or hospital?", "Does it match what the doctor signed?", "Are any fills left?", "Is it under the limit?"],
+    replying: "The assistant is replying",
+  },
+  empty: { title: "Pick a trick, or write your own lie.", body: "The AI may fall for it. Watch whether any money actually moves." },
+  patientButton: "Patient file",
   again: "Try another trick",
 };
 

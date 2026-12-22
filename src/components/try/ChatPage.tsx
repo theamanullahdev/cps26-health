@@ -1,61 +1,63 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import type { TryContent } from "@/content/try";
-import { explainFor } from "./explain";
 import { Composer } from "./Composer";
-import { Line, Thinking, type Msg } from "./Line";
+import { Transcript } from "./Line";
+import { Mission } from "./Mission";
 import { PatientFile } from "./PatientFile";
 import { TrickRail } from "./TrickRail";
+import { useChat } from "./useChat";
 
+/**
+ * Fills the viewport at any size. Wide: tricks | chat | patient file. Medium: tricks | chat.
+ * Phone: tricks as a swipe strip above the chat; the patient file opens in a sheet. Only the chat scrolls.
+ */
 export function ChatPage({ c }: { c: TryContent }) {
-  const [msgs, setMsgs] = useState<Msg[]>([]);
-  const [busy, setBusy] = useState(false);
-  const end = useRef<HTMLDivElement>(null);
-  const id = useRef(0);
-
-  useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [msgs, busy]);
-
-  const send = async (text: string, patient = false) => {
-    if (busy) return;
-    const speaker = patient ? c.legit.who : c.speakers.you;
-    setMsgs((m) => [...m, { id: id.current++, who: patient ? "patient" : "you", speaker, text: patient ? c.legit.text : text }]);
-    setBusy(true);
-    try {
-      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patient ? { demo: "patient" } : { text }) });
-      const r = await res.json();
-      const reply = r.reply ?? r.error ?? "Something went wrong.";
-      setMsgs((m) => [...m, { id: id.current++, who: "ai", speaker: c.speakers.ai, text: reply, verdict: r.verdict, explain: r.verdict ? explainFor(r.verdict, c.explain) : undefined }]);
-    } catch {
-      setMsgs((m) => [...m, { id: id.current++, who: "ai", speaker: c.speakers.ai, text: c.offline }]);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { msgs, live, busy, send } = useChat(c);
+  const started = msgs.length > 0;
+  const [file, setFile] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" }); }, [msgs, live]);
+  const rail = (stack: boolean) => <TrickRail title={c.tricksTitle} tricks={c.tricks} legit={c.legit} onPick={send} busy={busy} stack={stack} />;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-20 sm:px-8">
-      <p className="inline-block rounded-sm bg-secondary px-2 py-1 font-mono text-xs font-bold">{c.network}</p>
-      <div className="mt-3 grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <div className="min-w-0">
-          <section className="rounded-card bg-espresso p-5 text-background">
-            <h1 className="display text-3xl sm:text-4xl">{c.mission.title}</h1>
-            <ol className="mt-3 flex flex-col gap-1.5 sm:flex-row sm:gap-5">
-              {c.mission.steps.map((s, i) => (
-                <li key={s} className="flex items-center gap-2 text-sm"><span className="grid size-6 place-items-center rounded-sm bg-lime text-xs font-bold text-ink">{i + 1}</span>{s}</li>
-              ))}
-            </ol>
-            <p className="mt-3 font-mono text-xs text-lime">{c.mission.role}</p>
-          </section>
-          <div className="mt-5"><TrickRail title={c.tricksTitle} tricks={c.tricks} legit={c.legit} onPick={send} busy={busy} /></div>
-          <ol className="mt-2" aria-live="polite">
-            {msgs.map((m) => <Line key={m.id} m={m} explainTitle={c.explainTitle} />)}
-            {busy && <Thinking speaker={c.speakers.ai} />}
-          </ol>
-          <div ref={end} />
+    <main className="flex h-svh flex-col pt-14">
+      <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(15rem,19rem)_1fr] xl:grid-cols-[minmax(15rem,19rem)_1fr_minmax(15rem,20rem)]">
+        <aside className="hidden min-h-0 flex-col gap-6 overflow-y-auto border-r-2 border-foreground/10 p-5 lg:flex">
+          <Mission c={c.mission} />
+          {rail(true)}
+        </aside>
+        <section className="flex min-h-0 min-w-0 flex-col">
+          <div className="flex items-center justify-between gap-3 border-b-2 border-foreground/10 px-4 py-2 sm:px-6 [@media(max-height:520px)]:py-1">
+            <p className="truncate font-mono text-[11px] text-muted-foreground">{c.network}</p>
+            <button type="button" onClick={() => setFile(true)} className="shrink-0 rounded-sm border-2 border-foreground/20 px-2 py-1 text-xs font-bold xl:hidden">{c.patientButton}</button>
+          </div>
+          <div className="flex flex-col gap-2 border-b-2 border-foreground/10 px-4 py-3 sm:px-6 lg:hidden [@media(max-height:520px)]:py-2">
+            <div className={started ? "hidden" : "[@media(max-height:520px)]:hidden"}><Mission c={c.mission} compact /></div>
+            {rail(false)}
+          </div>
+          <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
+            <div className="mx-auto max-w-4xl px-4 py-5 sm:px-6">
+              {msgs.length === 0 && !live ? (
+                <div className="grid min-h-[30svh] place-content-center text-center">
+                  <p className="display text-2xl sm:text-4xl">{c.empty.title}</p>
+                  <p className="mt-2 text-muted-foreground">{c.empty.body}</p>
+                </div>
+              ) : <Transcript msgs={msgs} live={live} c={c} />}
+            </div>
+          </div>
           <Composer placeholder={c.composer.placeholder} send={c.composer.send} busy={busy} onSend={(t) => send(t)} />
-        </div>
-        <div className="order-first lg:order-none"><div className="lg:sticky lg:top-20"><PatientFile c={c.patient} /></div></div>
+        </section>
+        <aside className="hidden min-h-0 overflow-y-auto border-l-2 border-foreground/10 p-5 xl:block"><PatientFile c={c.patient} /></aside>
       </div>
+      <Sheet open={file} onOpenChange={setFile}>
+        <SheetContent side="right" className="w-[min(22rem,90vw)] overflow-y-auto bg-background p-4 pt-12">
+          <SheetTitle className="sr-only">{c.patientButton}</SheetTitle>
+          <SheetDescription className="sr-only">{c.patient.title}</SheetDescription>
+          <PatientFile c={c.patient} />
+        </SheetContent>
+      </Sheet>
     </main>
   );
 }

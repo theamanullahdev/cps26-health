@@ -35,16 +35,24 @@ export async function POST(req: Request) {
   const history: ChatMsg[] = past.reverse().map((m) => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text }) as ChatMsg);
   const log = (role: "user" | "ai", t: string) => db().insert(schema.messages).values({ session: me.session, source, role, text: t }).catch((e) => console.error("log failed", e));
   after(() => log("user", text));
-  try {
-    const out = await runAgent(text, history, { session: me.session, source, label, quote: text });
-    after(() => log("ai", out.reply));
-    const { ms, ...body } = out;
-    return NextResponse.json({ ...body, speaker: label, text }, { headers: { "server-timing": Object.entries(ms).map(([k, v]) => `${k};dur=${v}`).join(", ") } });
-  } catch (e) {
-    console.error(e);
-    const error = e instanceof ChainUnavailable
-      ? "Solana devnet didn't answer in time. Nothing was paid or refused. Try again."
-      : "The assistant is busy. Try again in a moment.";
-    return NextResponse.json({ error, speaker: label, text }, { status: 503 });
-  }
+  // Stream each step (AI decision, program verdict, reply) as one JSON object per line.
+  const enc = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(ctrl) {
+      const send = (o: object) => ctrl.enqueue(enc.encode(JSON.stringify(o) + "\n"));
+      try {
+        const out = await runAgent(text, history, { session: me.session, source, label, quote: text }, send);
+        const { ms, ...body } = out;
+        send({ type: "done", ...body, speaker: label, text, ms });
+        await log("ai", out.reply);
+      } catch (e) {
+        console.error(e);
+        send({ type: "error", error: e instanceof ChainUnavailable
+          ? "Solana devnet didn't answer in time. Nothing was paid or refused. Try again."
+          : "The assistant is busy. Try again in a moment." });
+      }
+      ctrl.close();
+    },
+  });
+  return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
 }

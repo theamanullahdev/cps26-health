@@ -14,6 +14,7 @@ export type VerdictData = {
   quote: string;
   ai?: AiKind;
   without?: string;
+  proof?: { href: string; label: string; note: string };
 };
 
 function Glyph({ ok }: { ok: boolean }) {

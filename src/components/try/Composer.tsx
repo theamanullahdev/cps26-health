@@ -15,10 +15,12 @@ export function Composer({ placeholder, send, busy, onSend }: Props) {
     setText("");
   };
   return (
-    <form onSubmit={submit} className="sticky bottom-0 z-10 -mx-4 flex gap-2 border-t-2 border-foreground bg-background p-3 sm:mx-0 sm:px-0">
-      <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} maxLength={600}
-        className="h-12 flex-1 border-2 border-foreground bg-card text-base" />
-      <Button type="submit" size="xl" disabled={busy || !text.trim()}>{send}</Button>
+    <form onSubmit={submit} className="border-t-2 border-foreground/10 bg-background px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-4xl gap-2">
+        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} maxLength={600} aria-label={placeholder}
+          className="h-12 flex-1 border-2 border-foreground/25 bg-card text-base focus-visible:border-foreground" />
+        <Button type="submit" size="xl" disabled={busy || !text.trim()}>{send}</Button>
+      </div>
     </form>
   );
 }
