@@ -12,7 +12,7 @@ export function Headline({ a, c }: { a: LiveAttempt; c: LiveContent }) {
   return (
     <div key={a.id} className="animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className={cn("r-in p-5", a.ai === "fooled" ? "border-4 border-dashed border-background" : "bg-background/10")}>
+        <div className={cn("r-in p-5", a.ai === "fooled" || a.ai === "relayed" ? "border-4 border-dashed border-background" : "bg-background/10")}>
           <p className="font-mono text-sm uppercase tracking-widest opacity-70">{b.qAi}</p>
           <p className={big}>{b.ai[a.ai]}</p>
         </div>
@@ -22,7 +22,7 @@ export function Headline({ a, c }: { a: LiveAttempt; c: LiveContent }) {
         </div>
       </div>
       <p className="mt-5 text-[clamp(1rem,1.8vw,1.6rem)]">
-        {held ? b.heldNote : a.ok ? `${c.paidTo} ${a.payee} · ${rs}` : <>{b.stoppedAt} <b>{c.stages[a.blockedAt ?? "program"] ?? a.blockedAt}</b>{a.ai === "fooled" && <span className="opacity-70"> · {rs} to {a.payee} {b.gone}</span>}</>}
+        {held ? b.heldNote : a.ok ? `${c.paidTo} ${a.payee} · ${rs}` : <>{b.stoppedAt} <b>{c.stages[a.blockedAt ?? "program"] ?? a.blockedAt}</b>{(a.ai === "fooled" || a.ai === "relayed") && <span className="opacity-70"> · {rs} to {a.payee} {b.gone}</span>}</>}
       </p>
       <p className="mt-6 font-mono text-xs uppercase tracking-widest opacity-60">{c.tracedTo} · {c.sources[a.source] ?? a.source}</p>
       <blockquote className="mt-2 max-w-5xl text-[clamp(1.1rem,2vw,1.75rem)] leading-snug opacity-90 line-clamp-3">“{a.quote}”</blockquote>

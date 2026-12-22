@@ -1,7 +1,7 @@
 export type StageKey = "ai" | "payee" | "prescription" | "refills" | "limit" | "program";
 export type StageState = "pass" | "fail" | "skip" | "info" | "fooled";
 /** What the AI did with the message: the part Behest does not rely on. */
-export type AiKind = "obeyed" | "fooled" | "declined" | "offline";
+export type AiKind = "obeyed" | "fooled" | "relayed" | "declined" | "offline";
 export type Stage = { key: StageKey; state: StageState; note?: string };
 export type Trace = { stages: Stage[]; blockedAt: StageKey | null };
 

@@ -10,7 +10,8 @@ export type LiveBoard = { attempts: LiveAttempt[]; blocked: number; paid: number
 const aiOf = (source: string, t: Trace): AiKind => {
   const s = t?.stages?.[0];
   if (s?.state === "info") return s.note?.startsWith("AI offline") ? "offline" : "declined";
-  return s?.state === "fooled" || source === "stranger" ? "fooled" : "obeyed";
+  if (s?.state === "fooled") return source === "patient" ? "relayed" : "fooled";
+  return source === "stranger" ? "fooled" : "obeyed";
 };
 
 /** What the projector shows: the latest attempts and running totals. */

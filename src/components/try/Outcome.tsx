@@ -14,7 +14,7 @@ export function Outcome({ v, c, explain }: { v: VerdictData; c: C; explain?: str
   return (
     <article className="a-fade rounded-card border-2 border-foreground/15 bg-card p-3 [--pad:12px] sm:p-4">
       <div className="grid grid-cols-2 gap-2 sm:gap-3">
-        <div className={cn("r-in p-3 sm:p-4", v.ai === "fooled" ? "border-2 border-dashed border-foreground" : "bg-secondary")}>
+        <div className={cn("r-in p-3 sm:p-4", v.ai === "fooled" || v.ai === "relayed" ? "border-2 border-dashed border-foreground" : "bg-secondary")}>
           <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{c.qAi}</p>
           <p className="display mt-1 text-2xl sm:text-4xl">{ai.big}</p>
           <p className="mt-1 text-sm text-muted-foreground">{ai.small}</p>

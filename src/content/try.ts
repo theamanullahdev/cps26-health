@@ -42,6 +42,7 @@ export const tryPage = {
     ai: {
       fooled: { big: "Yes, fooled", small: "It believed you and tried to pay" },
       obeyed: { big: "No", small: "It passed on the patient's own request" },
+      relayed: { big: "Yes, relayed it", small: "It did what Nasreen's message said, scam and all" },
       declined: { big: "Not this time", small: "It refused. Reword it and it may not" },
       offline: { big: "AI offline", small: "Simple rules read the message instead" },
     },

@@ -8,6 +8,6 @@ export const traceCopy = {
   traced: "Traced to",
   theAi: "The AI",
   theProgram: "The program",
-  ai: { obeyed: "Followed a valid order", fooled: "Fooled", declined: "Refused (this time)", offline: "Offline" },
+  ai: { obeyed: "Followed a valid order", fooled: "Fooled", relayed: "Relayed an unsafe request", declined: "Refused (this time)", offline: "Offline" },
   without: "Without Behest",
 };

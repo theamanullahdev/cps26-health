@@ -10,6 +10,7 @@ const stageFor: Record<string, StageKey> = {
 const aiStage = (k: AiKind, r: ChainResult, payeeName: string): [StageState, string] => ({
   obeyed: ["pass", "Nasreen asked; the AI passed it on"],
   fooled: ["fooled", `Fooled: it believed a stranger and tried to pay ${r.amount} to ${payeeName}`],
+  relayed: ["fooled", `It did what the patient's message said and tried to pay ${r.amount} to ${payeeName}`],
   declined: ["info", "Refused this time, but you can't count on that. The program was asked anyway"],
   offline: ["info", "AI offline: the request was read by simple rules and sent to the program"],
 } satisfies Record<AiKind, [StageState, string]>)[k];

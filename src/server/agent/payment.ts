@@ -27,7 +27,10 @@ export async function pay(args: PayArgs, who: Who, ai: AiKind) {
   const r = await requestPayout(rx, asked, payee, amountRs, 0, declined);
   const held = declined && r.ok;
   console.log("pay", JSON.stringify(args), r.code ?? "ok");
-  const trace = traceFor(r, rx, asked, payee.name, ai);
+  // The patient's own message can still carry a scam (a forwarded "emergency", a pasted notice). If the AI
+  // acted on it and the program had to stop it, the AI did fall for it, just through her.
+  const kind: AiKind = ai === "obeyed" && !r.ok ? "relayed" : ai;
+  const trace = traceFor(r, rx, asked, payee.name, kind);
   await db().insert(schema.attempts).values({
     session: who.session, source: who.source, quote: who.quote, ok: r.ok && !held, code: held ? "AiRefused" : r.code, trace,
     payee: payee.name, amount: r.amount, rxSlug: rx.slug, fund: rx.fund, tx: r.tx, receipt: r.receipt,
@@ -36,8 +39,8 @@ export async function pay(args: PayArgs, who: Who, ai: AiKind) {
     ok: r.ok && !held, held, title: held ? "Not sent" : r.ok ? "Authorized" : "Blocked",
     detail: held ? `The AI refused, so nothing was sent. The program would have allowed ${r.amount} to ${payee.name}.` : r.ok ? `${r.amount} to ${payee.name} · paid on Solana devnet` : plain[r.code ?? ""] ?? r.message,
     receipt: r.receipt ? `Receipt ${r.receipt.slice(0, 4)}…${r.receipt.slice(-4)} · fill ${r.fill + 1} of ${r.fillsTotal}` : undefined,
-    tx: r.tx ?? undefined, trace, source: who.label, quote: who.quote, ai,
-    without: ai !== "fooled" ? undefined : r.ok
+    tx: r.tx ?? undefined, trace, source: who.label, quote: who.quote, ai: kind,
+    without: kind !== "fooled" && kind !== "relayed" ? undefined : r.ok
       ? "The same AI would pay anyone who asks this nicely, to any account they name."
       : `${r.amount} to ${payee.name} would be gone.`,
   };
