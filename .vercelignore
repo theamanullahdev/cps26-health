@@ -5,3 +5,5 @@ program/.anchor
 .env.*.local
 .next
 node_modules
+.offline
+.next-offline

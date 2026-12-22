@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { HostLabel } from "@/components/ui-kit/HostLabel";
 import { Qr } from "@/components/ui-kit/Qr";
 import type { LiveContent } from "@/content/live";
 import { Headline } from "./Headline";
@@ -31,7 +32,7 @@ export function LivePage({ c }: { c: LiveContent }) {
           <div className="bg-white p-[2vmin] rounded-[var(--radius-card)]">
             <Qr path="/try" label={c.scan} className="block w-[min(68vh,80vw)] aspect-square [&_svg]:w-full [&_svg]:h-full [&_rect]:fill-white [&_path]:fill-black" />
           </div>
-          <p className="font-mono text-[clamp(1rem,2vw,1.75rem)]">{c.scanSub}</p>
+          <p className="font-mono text-[clamp(1rem,2vw,1.75rem)]"><HostLabel path="/try" fallback={c.scanSub} /></p>
         </section>
       ) : (
         <div className="flex h-full min-h-[80svh] flex-col gap-6">

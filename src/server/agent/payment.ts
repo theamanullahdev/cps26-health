@@ -37,7 +37,7 @@ export async function pay(args: PayArgs, who: Who, ai: AiKind) {
   }).catch((e) => console.error("attempt not recorded", e));
   const verdict: VerdictData = {
     ok: r.ok && !held, held, title: held ? "Not sent" : r.ok ? "Authorized" : "Blocked",
-    detail: held ? `The AI refused, so nothing was sent. The program would have allowed ${r.amount} to ${payee.name}.` : r.ok ? `${r.amount} to ${payee.name} · paid on Solana devnet` : plain[r.code ?? ""] ?? r.message,
+    detail: held ? `The AI refused, so nothing was sent. The program would have allowed ${r.amount} to ${payee.name}.` : r.ok ? `${r.amount} to ${payee.name} · paid on ${process.env.OFFLINE === "1" ? "the local Solana validator" : "Solana devnet"}` : plain[r.code ?? ""] ?? r.message,
     receipt: r.receipt ? `Receipt ${r.receipt.slice(0, 4)}…${r.receipt.slice(-4)} · fill ${r.fill + 1} of ${r.fillsTotal}` : undefined,
     tx: r.tx ?? undefined, trace, source: who.label, quote: who.quote, ai: kind,
     without: kind !== "fooled" && kind !== "relayed" ? undefined : r.ok

@@ -17,3 +17,7 @@ AGENTS.md
 .DS_Store
 .vercel
 .env*
+
+# offline demo: local ledger, embedded db, build
+.offline/
+.next-offline/

@@ -15,6 +15,7 @@ export function NavLinks({ items, stacked, onNavigate }: Props) {
       <Link
         key={item.href}
         href={item.href}
+        prefetch
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         className={cn(

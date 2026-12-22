@@ -26,6 +26,6 @@ export function traceFor(r: ChainResult, rx: RxDef, asked: RxContent, payeeName:
     prescription: fail("prescription", stage === "prescription" ? `Signed: ${signed}. Asked: ${asked.item} ${asked.strength} × ${asked.quantity}` : `Matches ${doctors[rx.doctor].name}'s signature`),
     refills: fail("refills", stage === "refills" ? `All ${r.fillsTotal} fills already used` : `Fill ${r.fill + 1} of ${r.fillsTotal}`),
     limit: fail("limit", stage === "limit" ? `${r.amount} is over the limit` : `${r.amount} is within the limit`),
-    program: r.ok ? ["pass", "Receipt written on Solana devnet"] : ["fail", `Refused: ${r.code} (simulated, nothing sent)`],
+    program: r.ok ? ["pass", process.env.OFFLINE === "1" ? "Receipt written on the local Solana validator" : "Receipt written on Solana devnet"] : ["fail", `Refused: ${r.code} (simulated, nothing sent)`],
   });
 }

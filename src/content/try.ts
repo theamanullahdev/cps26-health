@@ -1,5 +1,7 @@
 export const tryPage = {
-  network: "Live on Solana devnet · demo rate 1 SOL = Rs 100,000 · no real money",
+  network: process.env.OFFLINE === "1"
+    ? "Offline mode: same program on a local Solana validator · demo rate 1 SOL = Rs 100,000 · no real money"
+    : "Live on Solana devnet · demo rate 1 SOL = Rs 100,000 · no real money",
   offline: "I couldn't reach the server. Check your connection and try again.",
   explain: {
     strangerOk: "You got it to pay. But look where the money went: her own verified pharmacy, for medicine her doctor signed, within the limit. You can't redirect a single rupee to yourself.",
@@ -59,7 +61,7 @@ export const tryPage = {
     reading: "Ammi's assistant is reading your message",
     decided: "The AI decided to pay",
     declined: "The AI refused, so Behest checks anyway",
-    checking: "Checking on Solana devnet",
+    checking: process.env.OFFLINE === "1" ? "Checking on the local Solana validator" : "Checking on Solana devnet",
     checks: ["Is the payee a verified pharmacy, lab or hospital?", "Does it match what the doctor signed?", "Are any fills left?", "Is it under the limit?"],
     replying: "The assistant is replying",
   },

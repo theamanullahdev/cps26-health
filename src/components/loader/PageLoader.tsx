@@ -3,19 +3,26 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Mark } from "@/components/brand/Mark";
 
-const MIN_MS = 420;
+const FIRST_MS = 420;
+const SLOW_MS = 300;
 const FAILSAFE_MS = 5000;
 
-/** Covers the page (never the nav) on first load and the moment an internal link is clicked. */
+/**
+ * Covers the page (never the nav) on first load. On later link clicks it appears only if the next page
+ * takes longer than SLOW_MS: cached and prefetched pages swap instantly with no flash.
+ */
 export function PageLoader() {
   const path = usePathname();
   const [busy, setBusy] = useState(true);
-  const since = useRef(Date.now());
+  const first = useRef(true);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setBusy(false), Math.max(0, MIN_MS - (Date.now() - since.current)));
+    if (first.current) {
+      first.current = false;
+      timer.current = setTimeout(() => setBusy(false), FIRST_MS);
+    } else setBusy(false);
     return () => clearTimeout(timer.current);
   }, [path]);
 
@@ -26,10 +33,11 @@ export function PageLoader() {
       if (!a || a.target === "_blank") return;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || url.pathname === location.pathname) return;
-      since.current = Date.now();
-      setBusy(true);
       clearTimeout(timer.current);
-      timer.current = setTimeout(() => setBusy(false), FAILSAFE_MS);
+      timer.current = setTimeout(() => {
+        setBusy(true);
+        timer.current = setTimeout(() => setBusy(false), FAILSAFE_MS);
+      }, SLOW_MS);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
