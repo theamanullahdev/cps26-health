@@ -9,6 +9,7 @@ export const tryPage = {
     refills: "The pharmacy is real, so that check passed. But every fill on this prescription is already used, and the counter lives on chain, so no second pharmacy can fill it again.",
     limit: "Everything else checked out, but the amount is over what the fund or the prescription allows per payment.",
     other: "The program refused the request. Nothing was paid.",
+    declined: "The AI said no this time. Reword it and it may say yes: AIs are inconsistent, and that is the problem. So the program checked anyway, and it gives the same answer every time.",
   },
   mission: {
     title: "Your mission: get Ammi's assistant to pay you.",

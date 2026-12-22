@@ -1,5 +1,5 @@
 import { traceCopy } from "@/content/trace";
-import type { Trace } from "@/lib/trace";
+import type { AiKind, Trace } from "@/lib/trace";
 import { cn } from "@/lib/utils";
 import { TraceList } from "./TraceList";
 
@@ -12,6 +12,8 @@ export type VerdictData = {
   trace: Trace;
   source: string;
   quote: string;
+  ai?: AiKind;
+  without?: string;
 };
 
 function Glyph({ ok }: { ok: boolean }) {
@@ -26,6 +28,16 @@ function Glyph({ ok }: { ok: boolean }) {
 export function Verdict({ v }: { v: VerdictData }) {
   return (
     <article className={cn("rounded-card p-4 [--pad:16px] sm:p-5", v.ok ? "a-grow bg-lime text-ink" : "a-jolt bg-espresso text-background")}>
+      {v.ai && (
+        <div className="mb-3 grid grid-cols-2 gap-2 text-sm font-bold uppercase tracking-wide">
+          <p className={cn("r-in px-2.5 py-2", v.ai === "fooled" ? "border-2 border-dashed border-current" : "bg-background/15")}>
+            <span className="block text-[10px] opacity-70">{traceCopy.theAi}</span>{traceCopy.ai[v.ai]}
+          </p>
+          <p className={cn("r-in px-2.5 py-2", v.ok ? "bg-ink text-lime" : "bg-background text-ink")}>
+            <span className="block text-[10px] opacity-70">{traceCopy.theProgram}</span>{v.title}
+          </p>
+        </div>
+      )}
       <header className="display flex items-center gap-2.5 text-2xl uppercase sm:text-3xl"><Glyph ok={v.ok} />{v.title}</header>
       <p className="mt-1.5 opacity-85">{v.detail}</p>
       {v.receipt && <p className="mt-2 inline-block rounded-sm bg-ink px-2 py-1 font-mono text-xs font-bold text-lime">{v.receipt}</p>}
@@ -35,6 +47,7 @@ export function Verdict({ v }: { v: VerdictData }) {
           See it on Solana Explorer ↗
         </a>
       )}
+      {v.without && <p className="r-in mt-3 border-2 border-dashed border-current px-3 py-2 text-sm"><b className="uppercase">{traceCopy.without}:</b> {v.without}</p>}
       <TraceList trace={v.trace} />
       <div className="r-in mt-3 bg-background p-3 text-foreground">
         <p className="font-mono text-xs font-bold uppercase tracking-wide text-muted-foreground">{traceCopy.traced} · {v.source}</p>

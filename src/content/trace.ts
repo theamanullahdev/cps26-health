@@ -6,4 +6,8 @@ export const traceCopy = {
   allPassed: "Every check passed",
   stopped: "Stopped here",
   traced: "Traced to",
+  theAi: "The AI",
+  theProgram: "The program",
+  ai: { obeyed: "Followed a valid order", fooled: "Fooled", declined: "Refused (this time)", offline: "Offline" },
+  without: "Without Behest",
 };

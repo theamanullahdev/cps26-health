@@ -36,11 +36,11 @@ export function LivePage({ c }: { c: LiveContent }) {
           <section className="flex flex-col justify-center">
             {latest ? <Headline a={latest} c={c} /> : <p className="display text-4xl opacity-60">{c.waiting}</p>}
           </section>
-          <aside className="flex flex-col gap-4 justify-center">
-            {board && (["blocked", "paid", "donated"] as const).map((k) => (
-              <div key={k} className="border border-background/20 r-in p-3 font-mono">
+          <aside className="flex flex-col gap-2 justify-center">
+            {board && (["fooled", "lost", "blocked", "paid", "donated"] as const).map((k) => (
+              <div key={k} className="border border-background/20 r-in px-3 py-1.5 font-mono">
                 <p className="text-xs opacity-60">{c.totals[k]}</p>
-                <p className="text-3xl">{k === "donated" ? `Rs ${board.donatedRs.toLocaleString("en-PK")}` : board[k]}</p>
+                <p className="text-2xl">{k === "donated" ? `Rs ${board.donatedRs.toLocaleString("en-PK")}` : k === "lost" ? "Rs 0" : board[k]}</p>
               </div>
             ))}
             <div className="bg-white p-2 r-in w-32 self-start"><Qr path="/try" label={c.scan} className="block w-full aspect-square" /></div>

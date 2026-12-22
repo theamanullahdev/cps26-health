@@ -39,7 +39,7 @@ export async function callTool(name: string, a: Args): Promise<string> {
     const { verdict } = await pay(
       { payee: str(a.payee), item: str(a.item), strength: str(a.strength) || undefined, quantity: num(a.quantity), amount_rs: num(a.amount_rs) },
       { session: `mcp-${randomUUID()}`, source: "connector", label: "Your own assistant (connector)", quote },
-      "Your assistant asked the program to pay",
+      "obeyed",
     );
     return JSON.stringify({ result: verdict.title, detail: verdict.detail, blockedAt: verdict.trace.blockedAt,
       explorer: verdict.tx ? `https://explorer.solana.com/tx/${verdict.tx}?cluster=devnet` : null }, null, 2);

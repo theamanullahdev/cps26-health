@@ -2,7 +2,7 @@ import { traceCopy as t } from "@/content/trace";
 import type { Trace } from "@/lib/trace";
 import { cn } from "@/lib/utils";
 
-const glyph = { pass: "✓", fail: "✕", info: "!", skip: "–" } as const;
+const glyph = { pass: "✓", fail: "✕", info: "!", skip: "–", fooled: "!" } as const;
 
 /** The checks a request walks through, with the one that stopped it called out. */
 export function TraceList({ trace }: { trace: Trace }) {
@@ -15,7 +15,7 @@ export function TraceList({ trace }: { trace: Trace }) {
         {trace.stages.map((s, i) => { const hit = s.key === trace.blockedAt; return (
           <li key={s.key} style={{ animationDelay: `${i * 70}ms` }}
             className={cn("a-fade grid grid-cols-[1.75rem_1fr] items-start gap-x-2 rounded-sm px-1.5 py-1.5",
-              hit && "bg-lime text-ink", s.state === "skip" && "opacity-45")}>
+              hit && "bg-lime text-ink", s.state === "skip" && "opacity-45", s.state === "fooled" && "border-2 border-dashed border-current")}>
             <span className={cn("grid size-6 place-items-center rounded-sm text-sm font-bold",
               hit ? "bg-ink text-lime" : "bg-background/20")}>{glyph[s.state]}</span>
             <span className="min-w-0">
