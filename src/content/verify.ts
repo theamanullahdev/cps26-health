@@ -11,6 +11,7 @@ export const verifyPage = {
   okNote: "Signed by a verified doctor, unchanged, and fills remain.",
   noNote: "This slip fails a check on chain. Do not hand over the medicine.",
   explorer: "See the prescription on Solana Explorer ↗",
+  onChain: { title: "On Solana now", body: "Every prescription the program holds, read live. Tap one to check it.", fills: "fills used", usedUp: "Used up", fresh: "Signed today", loading: "Reading Solana…", error: "Couldn't read Solana.", retry: "Retry" },
   cases: [
     { key: "ok", tab: "Valid", slug: "metformin", patientLabel: "Nasreen Bibi · #4F2A", doctor: "Dr. Ayesha Khan",
       slip: { patient: "nasreen", item: "Metformin", strength: "500 mg", dose: "1 tablet twice daily", quantity: 60, fills: 60 } },

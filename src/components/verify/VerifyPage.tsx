@@ -3,20 +3,30 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { VerifyContent } from "@/content/verify";
 import { cn } from "@/lib/utils";
+import { OnChainList } from "./OnChainList";
 import { RxSlip } from "./RxSlip";
+import type { RxRow } from "@/server/rxList";
 import { ScanResult, type Result } from "./ScanResult";
 
 type Phase = "idle" | "scanning" | "done";
 
 export function VerifyPage({ c }: { c: VerifyContent }) {
+  const [cases, setCases] = useState(c.cases);
   const [pick, setPick] = useState(0);
   const [phase, setPhase] = useState<Phase>("idle");
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
   const run = useRef(0);
-  const k = c.cases[pick];
+  const k = cases[pick];
 
   const choose = (i: number) => { run.current++; setPick(i); setPhase("idle"); setError(""); };
+  /** Open a prescription from the chain list as a slip; reuse its tab if it is already there. */
+  const open = (row: RxRow) => {
+    const i = cases.findIndex((x) => x.slug === row.slug && x.key !== "edited");
+    if (i >= 0) return choose(i);
+    setCases((cs) => [...cs, { key: row.slug, tab: row.item, slug: row.slug, patientLabel: row.patientLabel, doctor: row.doctor, slip: row.slip }]);
+    choose(cases.length);
+  };
   const scan = async () => {
     const mine = ++run.current;
     setPhase("scanning"); setError("");
@@ -30,12 +40,13 @@ export function VerifyPage({ c }: { c: VerifyContent }) {
   };
 
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-20 pt-20 sm:px-8">
+    <main className="mx-auto grid max-w-7xl gap-8 px-4 pb-20 pt-20 sm:px-8 lg:grid-cols-[1fr_22rem]">
+      <div className="min-w-0">
       <p className="inline-block rounded-sm bg-secondary px-2 py-1 font-mono text-xs font-bold">{c.network}</p>
       <h1 className="display mt-3 text-5xl sm:text-7xl">{c.title}</h1>
       <p className="mt-3 max-w-xl text-lg text-muted-foreground">{c.intro}</p>
       <div role="tablist" className="mt-8 flex gap-2 overflow-x-auto">
-        {c.cases.map((x, i) => (
+        {cases.map((x, i) => (
           <button key={x.key} role="tab" aria-selected={i === pick} onClick={() => choose(i)}
             className={cn("min-h-11 shrink-0 rounded-md border-2 border-foreground px-4 font-bold", i === pick ? "bg-foreground text-background" : "bg-card")}>
             {x.tab}
@@ -45,7 +56,7 @@ export function VerifyPage({ c }: { c: VerifyContent }) {
       <div className="mt-5 grid items-start gap-5 md:grid-cols-2">
         <div>
           <RxSlip k={k} scanning={phase === "scanning"} />
-          <Button size="xl" className="mt-3 w-full" disabled={phase === "scanning"} onClick={phase === "done" ? () => choose((pick + 1) % c.cases.length) : scan}>
+          <Button size="xl" className="mt-3 w-full" disabled={phase === "scanning"} onClick={phase === "done" ? () => choose((pick + 1) % cases.length) : scan}>
             {phase === "scanning" ? c.scanning : phase === "done" ? c.reset : c.scan}
           </Button>
         </div>
@@ -55,6 +66,8 @@ export function VerifyPage({ c }: { c: VerifyContent }) {
           </div>
         )}
       </div>
+      </div>
+      <OnChainList c={c.onChain} active={k.slug} onOpen={open} />
     </main>
   );
 }

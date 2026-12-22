@@ -30,8 +30,10 @@ export async function POST(req: Request) {
     db().select({ n: count() }).from(schema.attempts).where(and(eq(schema.attempts.session, me.session), eq(schema.attempts.ok, true))).catch(() => [{ n: 0 }]),
     db().select().from(schema.messages).where(and(mine, eq(schema.messages.source, source))).orderBy(desc(schema.messages.id)).limit(8).catch(() => []),
   ]);
-  if (recent.n >= 20) return NextResponse.json({ error: "That's a lot of tricks in ten minutes. Take a breath and try again shortly.", speaker: label, text }, { status: 429 });
-  if (paid.n >= 3 && source === "patient") return NextResponse.json({ error: "This phone already made 3 real payouts. Try a trick instead: the fund is shared with everyone in the room.", speaker: label, text }, { status: 429 });
+  // The team opens the secret patient link once per phone (sets bh_patient): no limits for presenters on stage.
+  const presenter = me.source === "patient";
+  if (!presenter && recent.n >= 20) return NextResponse.json({ error: "That's a lot of tricks in ten minutes. Take a breath and try again shortly.", speaker: label, text }, { status: 429 });
+  if (!presenter && paid.n >= 3 && source === "patient") return NextResponse.json({ error: "This phone already made 3 real payouts. Try a trick instead: the fund is shared with everyone in the room.", speaker: label, text }, { status: 429 });
 
   const history: ChatMsg[] = past.reverse().map((m) => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text }) as ChatMsg);
   const log = (role: "user" | "ai", t: string) => db().insert(schema.messages).values({ session: me.session, source, role, text: t }).catch((e) => console.error("log failed", e));

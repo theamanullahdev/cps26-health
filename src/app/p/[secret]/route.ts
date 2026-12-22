@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-/** Patient's secret link: marks this browser as Nasreen, then opens the chat. */
+/** Team's secret link: marks this browser as Nasreen and lifts the demo limits (for presenters), then opens the chat. */
 export async function GET(req: Request, { params }: { params: Promise<{ secret: string }> }) {
   const { secret } = await params;
   const res = NextResponse.redirect(new URL("/try", req.url));
