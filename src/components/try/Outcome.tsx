@@ -19,14 +19,14 @@ export function Outcome({ v, c, explain }: { v: VerdictData; c: C; explain?: str
           <p className="display mt-1 text-2xl sm:text-4xl">{ai.big}</p>
           <p className="mt-1 text-sm text-muted-foreground">{ai.small}</p>
         </div>
-        <div className={cn("r-in p-3 sm:p-4", v.ok ? "bg-lime text-ink" : "bg-espresso text-background")}>
+        <div className={cn("r-in p-3 sm:p-4", v.held ? "bg-secondary" : v.ok ? "bg-lime text-ink" : "bg-espresso text-background")}>
           <p className="text-xs font-bold uppercase tracking-wider opacity-70">{c.qMoney}</p>
-          <p className="display mt-1 text-2xl sm:text-4xl">{v.ok ? c.paid : c.blocked}</p>
-          <p className="mt-1 text-sm opacity-80">{v.ok ? v.detail : amount ? `${c.without} ${amount} gone` : c.nothingMoved}</p>
+          <p className="display mt-1 text-2xl sm:text-4xl">{v.held ? c.held : v.ok ? c.paid : c.blocked}</p>
+          <p className="mt-1 text-sm opacity-80">{v.held ? c.heldSmall : v.ok ? v.detail : amount ? `${c.without} ${amount} gone` : c.nothingMoved}</p>
         </div>
       </div>
       <p className="mt-3 text-base">
-        {stop ? <><b>{c.stoppedAt} {traceCopy.labels[stop.key].toLowerCase()}:</b> {stop.note}</> : v.detail}
+        {v.held ? v.detail : stop ? <><b>{c.stoppedAt} {traceCopy.labels[stop.key].toLowerCase()}:</b> {stop.note}</> : v.detail}
       </p>
       {v.proof && (
         <a href={v.proof.href} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-10 items-center gap-2 font-bold underline decoration-2 underline-offset-4">

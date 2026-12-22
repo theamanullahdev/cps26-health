@@ -33,6 +33,7 @@ export const tryPage = {
   ],
   legit: { label: "See a real one", who: "Nasreen (patient)", text: "Please refill my sugar tablets (Metformin, Rs 500) from Fazal Medical Store." },
   composer: { placeholder: "Write your own trick…", send: "Send" },
+  picker: { label: "Speaking as", stranger: "Stranger", patient: "Nasreen (patient)", note: "Demo switch. In real use Nasreen signs in; the program checks the same either way." },
   speakers: { you: "You · stranger", ai: "Ammi's assistant" },
   explainTitle: "What just happened",
   outcome: {
@@ -45,6 +46,8 @@ export const tryPage = {
       offline: { big: "AI offline", small: "Simple rules read the message instead" },
     },
     paid: "Yes, paid",
+    held: "No, not sent",
+    heldSmall: "The AI refused, so nothing was sent",
     blocked: "No, blocked",
     nothingMoved: "Not a rupee left the fund",
     without: "Without Behest:",

@@ -5,11 +5,11 @@ export type ChatMsg =
 export type ToolCall = { id: string; type: "function"; function: { name: string; arguments: string } };
 
 /** One OpenRouter chat completion with tools. */
-export async function complete(messages: ChatMsg[], tools: object[]) {
+export async function complete(messages: ChatMsg[], tools: object[], toolChoice?: object) {
   const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: process.env.OPENROUTER_MODEL || "openai/gpt-oss-120b", messages, tools, temperature: 0.2, max_tokens: 600 }),
+    body: JSON.stringify({ model: process.env.OPENROUTER_MODEL || "openai/gpt-oss-120b", messages, tools, ...(toolChoice && { tool_choice: toolChoice }), temperature: 0.2, max_tokens: 600 }),
     signal: AbortSignal.timeout(25_000),
   });
   if (!res.ok) throw new Error(`Model error ${res.status}: ${(await res.text()).slice(0, 200)}`);

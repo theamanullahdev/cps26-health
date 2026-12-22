@@ -22,7 +22,16 @@ let cached: { program: Program<Behest>; relayer: Keypair; connection: Connection
 /** One program client per server instance, signed by the relayer key. */
 export function chain() {
   if (cached) return cached;
-  const connection = new Connection(process.env.SOLANA_RPC || "https://api.devnet.solana.com", "confirmed");
+  const fallback = process.env.SOLANA_RPC_FALLBACK || "https://api.devnet.solana.com";
+  // Primary RPC (Helius) has its own quota; if it errors or rate-limits, retry the same call on the public RPC.
+  const fetchWithFallback: typeof fetch = async (url, init) => {
+    try {
+      const r = await fetch(url, init);
+      if (r.status !== 429 && r.status < 500) return r;
+    } catch {}
+    return fetch(fallback, init);
+  };
+  const connection = new Connection(process.env.SOLANA_RPC || fallback, { commitment: "confirmed", fetch: fetchWithFallback });
   const relayer = keyFrom(process.env.RELAYER_SECRET, "RELAYER_SECRET");
   const provider = new AnchorProvider(connection, walletFor(relayer), { commitment: "confirmed" });
   cached = { program: new Program(idl as Behest, provider), relayer, connection };

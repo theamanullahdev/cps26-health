@@ -7,7 +7,7 @@ const glyph = { pass: "✓", fail: "✕", skip: "–" } as const;
 export function ScanResult({ r, c }: { r: Result; c: VerifyContent }) {
   return (
     <div className={cn("rounded-card p-5 [--pad:20px]", r.ok ? "a-grow bg-lime text-ink" : "a-jolt bg-espresso text-background")}>
-      <p className="display text-4xl uppercase sm:text-5xl">{r.ok ? "✓" : "✕"} {r.ok ? c.okVerdict : c.noVerdict}</p>
+      <p className="display break-words text-[clamp(1.75rem,3.6vw,3rem)] uppercase leading-none">{r.ok ? "✓" : "✕"} {r.ok ? c.okVerdict : c.noVerdict}</p>
       <p className="mt-2 text-lg opacity-90">{r.ok ? c.okNote : c.noNote}</p>
       <ol className="mt-4 flex flex-col gap-1.5">
         {r.checks.map(([state, text], i) => (

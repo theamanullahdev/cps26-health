@@ -13,6 +13,7 @@ export type VerdictData = {
   source: string;
   quote: string;
   ai?: AiKind;
+  held?: boolean;
   without?: string;
   proof?: { href: string; label: string; note: string };
 };

@@ -6,7 +6,8 @@ type Props = { ink: string; accent: string; paper: string; className?: string };
 
 /**
  * Stacked ridgelines. A heartbeat runs along the middle line and echoes into its neighbours.
- * Scroll (--q on <html>) lifts the land; the pointer raises a swell. Pauses off screen.
+ * Scroll (--q on <html>) lifts the land; the pointer or a finger raises a swell. On touch screens the swell
+ * also drifts by itself, so the effect is there without a mouse. Pauses off screen.
  */
 export function PulseField({ ink, accent, paper, className }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -15,6 +16,8 @@ export function PulseField({ ink, accent, paper, className }: Props) {
     const canvas = ref.current!;
     const ctx = canvas.getContext("2d")!;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const touch = matchMedia("(hover: none)").matches;
+    let touched = 0;
     const swell = { x: -999, a: 0 };
     let w = 0, h = 0, raf = 0, visible = true, last = 0;
     const t0 = performance.now();
@@ -59,17 +62,26 @@ export function PulseField({ ink, accent, paper, className }: Props) {
         ctx.stroke();
         ctx.globalAlpha = 1;
       }
+      // No mouse: let the swell wander slowly until a finger takes over.
+      if (touch && now - touched > 1500) { swell.x = w * (0.5 + 0.38 * Math.sin(t * 0.45)); swell.a = Math.max(swell.a, 0.55); }
       swell.a *= 0.95;
       if (!still && visible) raf = requestAnimationFrame(draw);
     };
 
     const start = () => { if (!raf) raf = requestAnimationFrame(draw); };
-    const move = (e: PointerEvent) => { swell.x = e.clientX - canvas.getBoundingClientRect().left; swell.a = 1; start(); };
+    const at = (x: number) => { swell.x = x - canvas.getBoundingClientRect().left; swell.a = 1; start(); };
+    const move = (e: PointerEvent) => at(e.clientX);
+    const finger = (e: TouchEvent) => { touched = performance.now(); at(e.touches[0].clientX); };
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); });
     const ro = new ResizeObserver(() => { resize(); start(); });
     resize(); start(); io.observe(canvas); ro.observe(canvas);
     addEventListener("pointermove", move, { passive: true });
-    return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); removeEventListener("pointermove", move); };
+    addEventListener("touchstart", finger, { passive: true });
+    addEventListener("touchmove", finger, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf); io.disconnect(); ro.disconnect();
+      removeEventListener("pointermove", move); removeEventListener("touchstart", finger); removeEventListener("touchmove", finger);
+    };
   }, [ink, accent, paper]);
 
   return <canvas ref={ref} className={className} aria-hidden="true" />;

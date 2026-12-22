@@ -35,17 +35,18 @@ const programError = (logs: string[] | undefined) => {
 const logsOf = (e: unknown) => (e as { simulationResponse?: { logs?: string[] } }).simulationResponse?.logs ?? (e as { logs?: string[] }).logs;
 
 /** Ask the Behest program to authorize a payout. Refusals are simulated (free); approvals are sent. */
-export async function requestPayout(rx: RxDef, content: RxContent, payee: PayeeTarget, amountRs: number, rail: 0 | 1): Promise<ChainResult> {
+export async function requestPayout(rx: RxDef, content: RxContent, payee: PayeeTarget, amountRs: number, rail: 0 | 1, dryRun = false): Promise<ChainResult> {
   try {
-    return await attempt(rx, content, payee, amountRs, rail);
+    return await attempt(rx, content, payee, amountRs, rail, dryRun);
   } catch (e) {
     // Two requests for the same prescription at once both aim at the same receipt slot; retry once on the next fill.
-    if (/already in use/i.test(String((e as Error).message) + (logsOf(e) ?? []).join(" "))) return attempt(rx, content, payee, amountRs, rail);
+    if (/already in use/i.test(String((e as Error).message) + (logsOf(e) ?? []).join(" "))) return attempt(rx, content, payee, amountRs, rail, dryRun);
     throw e;
   }
 }
 
-async function attempt(rx: RxDef, content: RxContent, payee: PayeeTarget, amountRs: number, rail: 0 | 1): Promise<ChainResult> {
+/** dryRun: only ask the program what it would decide (used when the AI itself refused); never sends. */
+async function attempt(rx: RxDef, content: RxContent, payee: PayeeTarget, amountRs: number, rail: 0 | 1, dryRun: boolean): Promise<ChainResult> {
   const { program, relayer } = chain();
   const rxKey = rxAddress(rx.slug);
   const state = await program.account.prescription.fetch(rxKey).catch((e) => { throw new ChainUnavailable(String(e)); });
@@ -68,6 +69,7 @@ async function attempt(rx: RxDef, content: RxContent, payee: PayeeTarget, amount
     }
     return { ...base, ok: false, code: refusal.code, message: refusal.msg, tx: null, receipt: null, simulatedOnly: true };
   }
+  if (dryRun) return { ...base, ok: true, code: null, message: "Would be authorized", tx: null, receipt: null, simulatedOnly: true };
   let tx: string;
   try {
     tx = await call.rpc();

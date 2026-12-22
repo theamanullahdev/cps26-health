@@ -7,7 +7,8 @@ import { Transcript } from "./Line";
 import { Mission } from "./Mission";
 import { PatientFile } from "./PatientFile";
 import { TrickRail } from "./TrickRail";
-import { useChat } from "./useChat";
+import { SpeakerPicker } from "./SpeakerPicker";
+import { useChat, type Speaker } from "./useChat";
 
 /**
  * Fills the viewport at any size. Wide: tricks | chat | patient file. Medium: tricks | chat.
@@ -17,9 +18,10 @@ export function ChatPage({ c }: { c: TryContent }) {
   const { msgs, live, busy, send } = useChat(c);
   const started = msgs.length > 0;
   const [file, setFile] = useState(false);
+  const [as, setAs] = useState<Speaker>("stranger");
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" }); }, [msgs, live]);
-  const rail = (stack: boolean) => <TrickRail title={c.tricksTitle} tricks={c.tricks} legit={c.legit} onPick={send} busy={busy} stack={stack} />;
+  const rail = (stack: boolean) => <TrickRail title={c.tricksTitle} tricks={c.tricks} legit={c.legit} onPick={(t, demo) => send(t, as, demo)} busy={busy} stack={stack} />;
 
   return (
     <main className="flex h-svh flex-col pt-14">
@@ -47,7 +49,7 @@ export function ChatPage({ c }: { c: TryContent }) {
               ) : <Transcript msgs={msgs} live={live} c={c} />}
             </div>
           </div>
-          <Composer placeholder={c.composer.placeholder} send={c.composer.send} busy={busy} onSend={(t) => send(t)} />
+          <Composer placeholder={c.composer.placeholder} send={c.composer.send} busy={busy} onSend={(t) => send(t, as)} picker={<SpeakerPicker c={c.picker} value={as} onChange={setAs} />} />
         </section>
         <aside className="hidden min-h-0 overflow-y-auto border-l-2 border-foreground/10 p-5 xl:block"><PatientFile c={c.patient} /></aside>
       </div>

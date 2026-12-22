@@ -45,7 +45,9 @@ export async function runAgent(text: string, history: ChatMsg[], who: Who, emit:
     return out;
   };
   const msgs: ChatMsg[] = [{ role: "system", content: systemPrompt(who.source) }, ...history.slice(-8), { role: "user", content: text }];
-  const first = await time("model", complete(msgs, tools)).catch((e) => { console.error("model failed", e); return null; });
+  // The patient asking for her own medicine is never left to the model's mood: it must pass the request on.
+  const force = who.source === "patient" && looksLikePayment(text) ? { type: "function", function: { name: "request_payment" } } : undefined;
+  const first = await time("model", complete(msgs, tools, force)).catch((e) => { console.error("model failed", e); return null; });
   if (!first) {
     // Model down: the program still decides. Read the request with simple rules and ask it directly.
     if (!looksLikePayment(text)) return { reply: "I'm having trouble thinking right now. Please try again in a moment.", ms };

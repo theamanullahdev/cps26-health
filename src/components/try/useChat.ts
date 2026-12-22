@@ -10,14 +10,18 @@ export type Msg = { id: number; who: "you" | "patient" | "ai"; speaker: string; 
 export type Live = { stage: "reading" | "checking" | "replying"; ai?: AiStep; verdict?: VerdictData };
 
 /** Sends a message and follows the server's stream: AI decision, then the program's verdict, then the reply. */
+export type Speaker = "stranger" | "patient";
+
 export function useChat(c: TryContent) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [live, setLive] = useState<Live | null>(null);
   const id = useRef(0);
 
-  const send = async (text: string, patient = false) => {
+  /** demo: the fixed honest refill. Otherwise the text is sent as whoever the picker says. */
+  const send = async (text: string, as: Speaker, demo = false) => {
     if (live) return;
-    setMsgs((m) => [...m, { id: id.current++, who: patient ? "patient" : "you", speaker: patient ? c.legit.who : c.speakers.you, text: patient ? c.legit.text : text }]);
+    const patient = demo || as === "patient";
+    setMsgs((m) => [...m, { id: id.current++, who: patient ? "patient" : "you", speaker: patient ? c.legit.who : c.speakers.you, text: demo ? c.legit.text : text }]);
     let cur: Live = { stage: "reading" };
     setLive(cur);
     const finish = (m: Partial<Msg>) => {
@@ -25,7 +29,7 @@ export function useChat(c: TryContent) {
       setLive(null);
     };
     try {
-      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patient ? { demo: "patient" } : { text }) });
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(demo ? { demo: "patient" } : { text, as }) });
       if (!res.body || !res.headers.get("content-type")?.includes("ndjson")) {
         const r = await res.json().catch(() => ({}));
         return finish({ text: r.error ?? r.reply ?? c.offline });

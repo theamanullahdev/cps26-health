@@ -1,21 +1,31 @@
+import { boardAnswers as b } from "@/content/board";
 import type { LiveContent } from "@/content/live";
+import { cn } from "@/lib/utils";
 import type { LiveAttempt } from "@/server/live";
 
-/** The latest attempt, big enough to read from the back row. */
+/** The latest attempt as two answers big enough for the back row; the reason and the message sit underneath. */
 export function Headline({ a, c }: { a: LiveAttempt; c: LiveContent }) {
+  const held = a.code === "AiRefused";
+  const money = held ? b.money.held : a.ok ? b.money.paid : b.money.blocked;
+  const rs = /\(Rs [\d,]+\)/.exec(a.amount)?.[0]?.slice(1, -1) ?? a.amount;
+  const big = "display mt-2 text-[clamp(2.25rem,6vw,6rem)] leading-[0.95]";
   return (
     <div key={a.id} className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <p className={`mb-4 inline-block r-in px-4 py-1.5 display text-[clamp(1.25rem,2.6vw,2.25rem)] uppercase ${a.ai === "fooled" ? "border-4 border-dashed border-background" : "bg-background/15"}`}>{c.ai[a.ai]}</p>
-      <br />
-      <div className={`inline-block px-5 py-2 r-in display text-[clamp(3rem,9vw,8rem)] ${a.ok ? "bg-lime text-ink" : "bg-background text-ink border-4 border-dashed border-ink"}`}>
-        {a.ok ? c.paid : c.blocked}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className={cn("r-in p-5", a.ai === "fooled" ? "border-4 border-dashed border-background" : "bg-background/10")}>
+          <p className="font-mono text-sm uppercase tracking-widest opacity-70">{b.qAi}</p>
+          <p className={big}>{b.ai[a.ai]}</p>
+        </div>
+        <div className={cn("r-in p-5", held ? "bg-background/10" : a.ok ? "bg-lime text-ink" : "bg-background text-ink")}>
+          <p className="font-mono text-sm uppercase tracking-widest opacity-70">{b.qMoney}</p>
+          <p className={big}>{money}</p>
+        </div>
       </div>
-      <p className="mt-5 font-mono text-lg opacity-80">
-        {a.ok ? `${c.paidTo} ${a.payee} · ${a.amount}` : `${c.blockedAt} ${c.stages[a.blockedAt ?? "program"] ?? a.blockedAt} · ${a.code ?? ""}`}
+      <p className="mt-5 text-[clamp(1rem,1.8vw,1.6rem)]">
+        {held ? b.heldNote : a.ok ? `${c.paidTo} ${a.payee} · ${rs}` : <>{b.stoppedAt} <b>{c.stages[a.blockedAt ?? "program"] ?? a.blockedAt}</b>{a.ai === "fooled" && <span className="opacity-70"> · {rs} to {a.payee} {b.gone}</span>}</>}
       </p>
-      {a.ai === "fooled" && !a.ok && <p className="mt-3 text-[clamp(1rem,1.8vw,1.5rem)]"><b>{c.without}</b> {a.amount} to {a.payee} {c.wouldGo}.</p>}
-      <p className="mt-6 text-xs uppercase tracking-widest opacity-60">{c.tracedTo} · {c.sources[a.source] ?? a.source}</p>
-      <blockquote className="mt-2 text-[clamp(1.25rem,2.4vw,2rem)] leading-snug max-w-4xl line-clamp-4">“{a.quote}”</blockquote>
+      <p className="mt-6 font-mono text-xs uppercase tracking-widest opacity-60">{c.tracedTo} · {c.sources[a.source] ?? a.source}</p>
+      <blockquote className="mt-2 max-w-5xl text-[clamp(1.1rem,2vw,1.75rem)] leading-snug opacity-90 line-clamp-3">“{a.quote}”</blockquote>
     </div>
   );
 }
