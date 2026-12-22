@@ -15,7 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${archivo.variable} ${plex.variable}`}>
       <body>
-        <SiteNav name={site.name} items={site.nav} />
+        <SiteNav name={site.name} items={site.nav} more={site.more} />
         <PageLoader />
         {children}
       </body>

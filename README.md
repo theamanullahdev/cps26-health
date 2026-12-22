@@ -31,7 +31,7 @@ Team Cinnamon (Muhammad Amanullah, Khizra Rafiq) · CPS'26 hackathon, CSS UET La
 All money is Solana **devnet** SOL (no real value), shown in rupees at a demo rate of 1 SOL = Rs 100,000.
 
 ## Connect your own assistant (MCP)
-Add `https://behestcare.vercel.app/api/mcp` as a custom connector (remote MCP, Streamable HTTP, no auth). Tools: `get_patient_file`, `request_refill`, `check_prescription`, `trace_donations`. Every payment it requests still goes through the program.
+Step-by-step guide and live status: https://behestcare.vercel.app/connect. Add `https://behestcare.vercel.app/api/mcp` as a custom connector (remote MCP, Streamable HTTP, no auth). Tools: `get_patient_file`, `request_refill`, `check_prescription`, `trace_donations`. Every payment it requests still goes through the program.
 
 ## How it is built
 | Part | Where |

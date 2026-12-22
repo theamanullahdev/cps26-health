@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { logConnector } from "@/server/connector";
 import { callTool, tools } from "@/server/mcp/tools";
 
 export const maxDuration = 60;
@@ -39,6 +40,11 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   if (!body) return NextResponse.json(fail(null, -32700, "Parse error"), { status: 400 });
   const batch = Array.isArray(body) ? body : [body];
+  // Record that an assistant connected or used a tool, so the Connect page can show it live.
+  for (const m of batch as Rpc[]) {
+    if (m.method === "initialize") after(() => logConnector("connected"));
+    if (m.method === "tools/call") after(() => logConnector(String(m.params?.name ?? "tool")));
+  }
   const out = (await Promise.all(batch.map(handle))).filter(Boolean);
   if (!out.length) return new Response(null, { status: 202 });
   return NextResponse.json(Array.isArray(body) ? out : out[0]);

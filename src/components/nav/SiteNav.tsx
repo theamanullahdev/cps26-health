@@ -4,12 +4,13 @@ import { useState } from "react";
 import { Logo } from "@/components/brand/Mark";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import type { NavItem } from "@/content/site";
+import { MoreMenu } from "./MoreMenu";
 import { NavLinks } from "./NavLinks";
 
-type Props = { name: string; items: NavItem[] };
+type Props = { name: string; items: NavItem[]; more: string };
 
-/** Desktop: inline links. Phone: a shadcn Sheet drops under the bar; the bar stays on top so its button closes it. */
-export function SiteNav({ name, items }: Props) {
+/** Desktop: the links that fit, the rest under More, the main action last. Phone: a shadcn Sheet drops under the bar; the bar stays on top so its button closes it. */
+export function SiteNav({ name, items, more }: Props) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -18,7 +19,9 @@ export function SiteNav({ name, items }: Props) {
           <Logo name={name} />
         </Link>
         <nav aria-label="Main" className="absolute inset-y-0 right-3 hidden items-center gap-1 md:flex">
-          <NavLinks items={items} />
+          <NavLinks items={items.filter((i) => !("primary" in i))} />
+          <MoreMenu items={items} label={more} />
+          <NavLinks items={items.filter((i) => "primary" in i)} />
         </nav>
         <button
           type="button"

@@ -36,7 +36,9 @@ export async function callTool(name: string, a: Args): Promise<string> {
     const [n] = await db().select({ n: count() }).from(schema.attempts)
       .where(and(eq(schema.attempts.source, "connector"), gt(schema.attempts.createdAt, hour))).catch(() => [{ n: 0 }]);
     if (n.n >= 40) return "Demo limit reached for connector requests this hour. Try again later.";
-    const quote = `Connector request: pay ${str(a.payee)} for ${str(a.item)} ${str(a.strength)} (Rs ${num(a.amount_rs) ?? "?"})`;
+    const rs = num(a.amount_rs);
+    const what = [str(a.item), str(a.strength)].filter(Boolean).join(" ");
+    const quote = `Connector request: pay ${str(a.payee)} for ${what} (Rs ${rs === undefined ? "?" : rs.toLocaleString("en-PK")})`;
     const { verdict } = await pay(
       { payee: str(a.payee), item: str(a.item), strength: str(a.strength) || undefined, quantity: num(a.quantity), amount_rs: num(a.amount_rs) },
       { session: `mcp-${randomUUID()}`, source: "connector", label: "Your own assistant (connector)", quote },
