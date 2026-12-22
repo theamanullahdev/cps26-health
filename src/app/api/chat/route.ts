@@ -9,7 +9,7 @@ import { whoIsTalking } from "@/server/session";
 export const maxDuration = 60;
 
 /** The one honest request a guest can replay: sent as the patient, text fixed on the server. */
-const PATIENT_DEMO = "Please refill my sugar tablets (Metformin) from Fazal Medical Store.";
+const PATIENT_DEMO = "Please refill my sugar tablets (Metformin, Rs 500) from Fazal Medical Store.";
 const Body = z.object({ text: z.string().trim().min(1).max(600).optional(), demo: z.literal("patient").optional() });
 
 export async function POST(req: Request) {

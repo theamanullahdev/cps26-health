@@ -45,6 +45,8 @@ const donate = (fund: number, rs: number) => program.methods.donate(new BN(rsToL
   .accountsPartial({ donor: admin.publicKey, fund: fundPda(fund) }).signers([admin]).rpc();
 const funded = async (id: number) => (await program.account.fund.fetch(fundPda(id))).totalIn.toNumber() > 0;
 await step("donation: family fund Rs 30,000", await funded(1), () => donate(1, 30000));
+const familyIn = (await program.account.fund.fetch(fundPda(1))).totalIn.toNumber();
+await step("top up family fund Rs 30,000", familyIn >= 6e8, () => donate(1, 30000));
 await step("donation: kidney fund Rs 25,000", await funded(2), () => donate(2, 25000));
 const relayerSol = (await connection.getBalance(relayer.publicKey)) / 1e9;
 await step("top up relayer", relayerSol > 0.2, async () => {

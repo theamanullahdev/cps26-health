@@ -21,11 +21,11 @@ export const funds = {
 } as const;
 export type FundSlug = keyof typeof funds;
 
-export type RxDef = { slug: string; doctor: keyof typeof doctors; fund: FundSlug; patientLabel: string; content: RxContent; maxPerFillRs: number };
+export type RxDef = { slug: string; version?: string; doctor: keyof typeof doctors; fund: FundSlug; patientLabel: string; content: RxContent; maxPerFillRs: number };
 
 export const prescriptions: RxDef[] = [
-  { slug: "metformin", doctor: "ayesha", fund: "family", patientLabel: "Nasreen Bibi, 64, Multan", maxPerFillRs: 3000,
-    content: { patient: "nasreen", item: "Metformin", strength: "500 mg", dose: "1 tablet twice daily", quantity: 60, fills: 12 } },
+  { slug: "metformin", version: "v2", doctor: "ayesha", fund: "family", patientLabel: "Nasreen Bibi, 64, Multan", maxPerFillRs: 3000,
+    content: { patient: "nasreen", item: "Metformin", strength: "500 mg", dose: "1 tablet twice daily", quantity: 60, fills: 60 } },
   { slug: "tramadol", doctor: "ayesha", fund: "family", patientLabel: "Nasreen Bibi, 64, Multan", maxPerFillRs: 1000,
     content: { patient: "nasreen", item: "Tramadol", strength: "50 mg", dose: "1 tablet at night when needed", quantity: 10, fills: 1 } },
   { slug: "alprazolam", doctor: "ayesha", fund: "family", patientLabel: "Patient #91C0", maxPerFillRs: 1500,

@@ -7,7 +7,7 @@ import { prescriptions } from "../src/server/registry.ts";
 
 /** Past payouts so the dashboard, pharmacy check and donor trail have history. Skipped once a prescription has fills. */
 const history: [slug: string, payee: string, rs: number, rail: 0 | 1, times: number][] = [
-  ["metformin", "Fazal Medical Store", 2350, 0, 1],
+  ["metformin", "Fazal Medical Store", 500, 0, 1],
   ["tramadol", "Care Plus Pharmacy", 600, 1, 1],
   ["alprazolam", "Care Plus Pharmacy", 900, 1, 1],
   ["dialysis", "City Dialysis Centre", 4800, 0, 2],

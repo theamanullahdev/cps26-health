@@ -13,7 +13,7 @@ export const verifyPage = {
   explorer: "See the prescription on Solana Explorer ↗",
   cases: [
     { key: "ok", tab: "Valid", slug: "metformin", patientLabel: "Nasreen Bibi · #4F2A", doctor: "Dr. Ayesha Khan",
-      slip: { patient: "nasreen", item: "Metformin", strength: "500 mg", dose: "1 tablet twice daily", quantity: 60, fills: 12 } },
+      slip: { patient: "nasreen", item: "Metformin", strength: "500 mg", dose: "1 tablet twice daily", quantity: 60, fills: 60 } },
     { key: "edited", tab: "Edited", slug: "alprazolam", patientLabel: "Patient #91C0", doctor: "Dr. Ayesha Khan",
       slip: { patient: "91c0", item: "Alprazolam", strength: "1 mg", dose: "1 tablet at night", quantity: 90, fills: 2 } },
     { key: "twice", tab: "Filled already", slug: "tramadol", patientLabel: "Nasreen Bibi · #4F2A", doctor: "Dr. Ayesha Khan",
