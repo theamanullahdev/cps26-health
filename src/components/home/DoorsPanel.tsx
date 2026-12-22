@@ -15,7 +15,7 @@ export function DoorsPanel({ c }: { c: HomeContent["doors"] }) {
   return (
     <Panel label={c.label} tone="espresso">
       <h2 className={panelTitle}>{c.title}</h2>
-      <Tabs value={tab} onValueChange={(v) => setTab(String(v))} className="mt-8">
+      <Tabs value={tab} onValueChange={(v) => setTab(String(v))} className="mt-8 flex-col">
         <TabsList className="grid h-auto! w-full grid-cols-3 gap-1 rounded-card bg-background/10 p-1 sm:w-fit">
           {c.tabs.map((t) => (
             <TabsTrigger key={t.key} value={t.key}

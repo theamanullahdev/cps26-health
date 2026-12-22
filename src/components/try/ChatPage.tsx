@@ -20,7 +20,14 @@ export function ChatPage({ c }: { c: TryContent }) {
   const [file, setFile] = useState(false);
   const [as, setAs] = useState<Speaker>("stranger");
   const scroller = useRef<HTMLDivElement>(null);
-  useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" }); }, [msgs, live]);
+  // Follow the conversation down, but never past the top of the newest verdict: its two answers stay in view.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>("li:last-child [data-outcome]");
+    const cardTop = card ? card.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 12 : Infinity;
+    el.scrollTo({ top: Math.min(el.scrollHeight, cardTop), behavior: "smooth" });
+  }, [msgs, live]);
   const rail = (stack: boolean) => <TrickRail title={c.tricksTitle} tricks={c.tricks} legit={c.legit} onPick={(t, demo) => send(t, as, demo)} busy={busy} stack={stack} />;
 
   return (

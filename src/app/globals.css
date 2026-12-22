@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 
 :root {
+  color-scheme: light;
   --q: 0;
   --background: #efeee2;
   --foreground: #25190f;
@@ -67,6 +68,8 @@ html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
 body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); overflow-x: clip; }
 
 @custom-variant stack (@media (min-width: 900px) and (min-height: 640px));
+/* The site is light only. Without this, a phone in dark mode switches the components' dark: styles on. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 .display { font-stretch: 125%; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
 .r-in { border-radius: max(calc(var(--radius-card) - var(--pad)), 3px); }

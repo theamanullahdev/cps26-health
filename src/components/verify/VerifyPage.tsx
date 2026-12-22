@@ -17,11 +17,14 @@ export function VerifyPage({ c }: { c: VerifyContent }) {
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
   const run = useRef(0);
+  const tabs = useRef<HTMLDivElement>(null);
   const k = cases[pick];
 
   const choose = (i: number) => { run.current++; setPick(i); setPhase("idle"); setError(""); };
   /** Open a prescription from the chain list as a slip; reuse its tab if it is already there. */
   const open = (row: RxRow) => {
+    // On phones the list sits below the slip: bring the slip into view so the tap visibly does something.
+    if (!matchMedia("(min-width: 1024px)").matches) requestAnimationFrame(() => tabs.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     const i = cases.findIndex((x) => x.slug === row.slug && x.key !== "edited");
     if (i >= 0) return choose(i);
     setCases((cs) => [...cs, { key: row.slug, tab: row.item, slug: row.slug, patientLabel: row.patientLabel, doctor: row.doctor, slip: row.slip }]);
@@ -45,7 +48,7 @@ export function VerifyPage({ c }: { c: VerifyContent }) {
       <p className="inline-block rounded-sm bg-secondary px-2 py-1 font-mono text-xs font-bold">{c.network}</p>
       <h1 className="display mt-3 text-5xl sm:text-7xl">{c.title}</h1>
       <p className="mt-3 max-w-xl text-lg text-muted-foreground">{c.intro}</p>
-      <div role="tablist" className="mt-8 flex gap-2 overflow-x-auto">
+      <div ref={tabs} role="tablist" className="mt-8 flex scroll-mt-20 gap-2 overflow-x-auto">
         {cases.map((x, i) => (
           <button key={x.key} role="tab" aria-selected={i === pick} onClick={() => choose(i)}
             className={cn("min-h-11 shrink-0 rounded-md border-2 border-foreground px-4 font-bold", i === pick ? "bg-foreground text-background" : "bg-card")}>

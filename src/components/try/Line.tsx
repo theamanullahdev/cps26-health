@@ -24,7 +24,7 @@ function Turn({ m, live, c }: { m?: Msg; live?: Live; c: TryContent }) {
       <span className="rounded-sm bg-forest px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-lime">{c.speakers.ai}</span>
       {ai && <Decision ai={ai} c={c.pending} />}
       {live && !verdict && <Pending live={live} c={c.pending} />}
-      {verdict && <div className="w-full"><Outcome v={verdict} c={c.outcome} explain={m?.explain} /></div>}
+      {verdict && <div data-outcome className="w-full"><Outcome v={verdict} c={c.outcome} explain={m?.explain} /></div>}
       {m?.text && <p className="a-fade max-w-[70ch] break-words text-lg leading-relaxed">{m.text}</p>}
       {live?.stage === "replying" && <Pending live={live} c={c.pending} />}
     </li>

@@ -15,7 +15,7 @@ export const fundPage = {
   tx: "Transaction",
   refusedTitle: "What the program refused",
   reasons: { PayeeNotVerified: "Payee not verified", NotOnPrescription: "Not what the doctor signed", AlreadyDispensed: "Already filled", OverLimit: "Over the limit", FundEmpty: "Fund empty" },
-  donate: { title: "Give Rs 1,000 now", body: "A real devnet transaction into this fund. Watch it appear above.", button: "Donate Rs 1,000", busy: "Sending…", done: "Received on chain ✓" },
+  donate: { title: "Give Rs 1,000 now", body: "A real devnet transaction into this fund. Watch it land in the trail.", button: "Donate Rs 1,000", busy: "Sending…", done: "Received on chain ✓" },
 };
 
 export type FundContent = typeof fundPage;

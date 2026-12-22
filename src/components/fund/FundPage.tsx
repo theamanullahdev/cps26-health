@@ -29,9 +29,9 @@ export function FundPage({ c, t, fund }: { c: FundContent; t: Trail; fund: strin
           <p className="mt-3 max-w-2xl text-lg text-background/80">{c.intro}</p>
           <dl className="mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-card bg-background/20">
             {stats.map(([n, label]) => (
-              <div key={label} className="flex flex-col-reverse bg-espresso p-3 sm:p-4">
+              <div key={label} className="flex min-w-0 flex-col-reverse bg-espresso p-2.5 sm:p-4">
                 <dt className="text-xs font-bold uppercase tracking-wider text-background/70">{label}</dt>
-                <dd className="display whitespace-nowrap text-xl text-lime sm:text-4xl">{n}</dd>
+                <dd className="display whitespace-nowrap text-[clamp(0.85rem,4.1vw,1.25rem)] text-lime sm:text-4xl">{n}</dd>
               </div>
             ))}
           </dl>
@@ -51,8 +51,9 @@ export function FundPage({ c, t, fund }: { c: FundContent; t: Trail; fund: strin
           <p className="mt-2 text-sm text-muted-foreground">{c.pooledNote}</p>
           {d && <div key={d.id} className="mt-6"><Timeline d={d} c={c} /></div>}
         </section>
-        <aside className="flex h-fit flex-col gap-4">
-          <DonateBox fund={fund} c={c.donate} />
+        {/* On phones the aside dissolves so the donate box leads; on wider screens it is the right column. */}
+        <aside className="contents md:flex md:h-fit md:flex-col md:gap-4">
+          <div className="order-first md:order-none"><DonateBox fund={fund} c={c.donate} /></div>
           <div className="rounded-card border-2 border-foreground bg-card p-4">
             <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{c.refusedTitle}</p>
             <ul className="mt-3 flex flex-col gap-2.5">
