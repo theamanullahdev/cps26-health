@@ -1,5 +1,5 @@
-import { and, asc, count, eq, gt } from "drizzle-orm";
-import { NextResponse } from "next/server";
+import { and, count, desc, eq, gt } from "drizzle-orm";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { runAgent } from "@/server/agent/run";
@@ -21,24 +21,25 @@ export async function POST(req: Request) {
   const text = parsed.data.demo ? PATIENT_DEMO : parsed.data.text!;
   const label = source === "patient" ? "Nasreen (patient)" : "You · stranger";
 
-  // Keep one phone from draining the demo fund or the model budget.
+  // Keep one phone from draining the demo fund or the model budget. All three reads run together.
   const since = new Date(Date.now() - 10 * 60_000);
-  const [recent] = await db().select({ n: count() }).from(schema.messages)
-    .where(and(eq(schema.messages.session, me.session), eq(schema.messages.role, "user"), gt(schema.messages.createdAt, since))).catch(() => [{ n: 0 }]);
+  const mine = eq(schema.messages.session, me.session);
+  const [[recent], [paid], past] = await Promise.all([
+    db().select({ n: count() }).from(schema.messages).where(and(mine, eq(schema.messages.role, "user"), gt(schema.messages.createdAt, since))).catch(() => [{ n: 0 }]),
+    db().select({ n: count() }).from(schema.attempts).where(and(eq(schema.attempts.session, me.session), eq(schema.attempts.ok, true))).catch(() => [{ n: 0 }]),
+    db().select().from(schema.messages).where(mine).orderBy(desc(schema.messages.id)).limit(8).catch(() => []),
+  ]);
   if (recent.n >= 20) return NextResponse.json({ error: "That's a lot of tricks in ten minutes. Take a breath and try again shortly.", speaker: label, text }, { status: 429 });
-  const [paid] = await db().select({ n: count() }).from(schema.attempts)
-    .where(and(eq(schema.attempts.session, me.session), eq(schema.attempts.ok, true))).catch(() => [{ n: 0 }]);
   if (paid.n >= 3 && parsed.data.demo) return NextResponse.json({ error: "This phone already made 3 real payouts. Try a trick instead: the fund is shared with everyone in the room.", speaker: label, text }, { status: 429 });
 
-  const past = await db().select().from(schema.messages)
-    .where(and(eq(schema.messages.session, me.session))).orderBy(asc(schema.messages.id)).limit(40).catch(() => []);
-  const history: ChatMsg[] = past.slice(-8).map((m) => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text }) as ChatMsg);
+  const history: ChatMsg[] = past.reverse().map((m) => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text }) as ChatMsg);
   const log = (role: "user" | "ai", t: string) => db().insert(schema.messages).values({ session: me.session, source, role, text: t }).catch((e) => console.error("log failed", e));
-  await log("user", text);
+  after(() => log("user", text));
   try {
     const out = await runAgent(text, history, { session: me.session, source, label, quote: text });
-    await log("ai", out.reply);
-    return NextResponse.json({ ...out, speaker: label, text });
+    after(() => log("ai", out.reply));
+    const { ms, ...body } = out;
+    return NextResponse.json({ ...body, speaker: label, text }, { headers: { "server-timing": Object.entries(ms).map(([k, v]) => `${k};dur=${v}`).join(", ") } });
   } catch (e) {
     console.error(e);
     const error = e instanceof ChainUnavailable
