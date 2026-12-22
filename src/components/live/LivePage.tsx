@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Qr } from "@/components/ui-kit/Qr";
 import type { LiveContent } from "@/content/live";
 import { Headline } from "./Headline";
+import { SignedHeadline } from "./SignedHeadline";
 import { useBoard } from "./useBoard";
 
 /** Projector board. The QR sits centre stage, black on white, until people have scanned; then switch to results. */
@@ -16,6 +17,7 @@ export function LivePage({ c }: { c: LiveContent }) {
     else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   };
   const latest = board?.attempts[0];
+  const signed = board?.signed && (!latest || board.signed.at > latest.at) ? board.signed : null;
   const shell = `${present ? "fixed inset-0 z-[100] pt-4 md:pt-8" : "min-h-svh pt-[4.5rem] md:pt-20"} bg-espresso text-background px-4 pb-4 md:px-8 md:pb-8 overflow-y-auto`;
   return (
     <main className={shell}>
@@ -34,7 +36,7 @@ export function LivePage({ c }: { c: LiveContent }) {
       ) : (
         <div className="flex h-full min-h-[80svh] flex-col gap-6">
           <section className="flex flex-1 flex-col justify-center-safe">
-            {latest ? <Headline a={latest} c={c} /> : <p className="display text-4xl opacity-60">{c.waiting}</p>}
+            {signed ? <SignedHeadline s={signed} c={c} /> : latest ? <Headline a={latest} c={c} /> : <p className="display text-4xl opacity-60">{c.waiting}</p>}
           </section>
           <aside className="flex flex-wrap items-end gap-2 pr-40">
             {board && (["fooled", "lost", "blocked", "paid", "donated"] as const).map((k) => (

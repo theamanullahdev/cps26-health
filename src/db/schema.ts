@@ -38,3 +38,14 @@ export const donations = pgTable("donations", {
   tx: text("tx"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+/** Prescriptions a doctor signed live from /doctor. The chain holds only the fingerprint; the content lives here. */
+export const signedRx = pgTable("signed_rx", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  doctor: text("doctor").notNull(),
+  content: jsonb("content").notNull(),
+  maxPerFillRs: integer("max_per_fill_rs").notNull(),
+  tx: text("tx").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});

@@ -3,7 +3,8 @@ import { chain } from "./chain/client.ts";
 import { rxHash, toHex, type RxContent } from "./chain/hash.ts";
 import { rxAddress } from "./chain/ids.ts";
 import { doctorPda } from "./chain/pda.ts";
-import { doctors, payees, prescriptions } from "./registry.ts";
+import { doctors, payees } from "./registry.ts";
+import { findRx } from "./signed.ts";
 
 export type Check = ["pass" | "fail" | "skip", string];
 export type VerifyResult = { ok: boolean; checks: Check[]; account: string; lastFill: string | null };
@@ -13,7 +14,7 @@ const doctorName = (k: PublicKey) => Object.values(doctors).find((d) => d.key ==
 
 /** What a pharmacist's scan checks: real doctor, unchanged slip, fills left. Reads Solana directly. */
 export async function verifySlip(slug: string, presented: RxContent): Promise<VerifyResult> {
-  const def = prescriptions.find((r) => r.slug === slug);
+  const def = await findRx(slug);
   if (!def) throw new Error("Unknown prescription");
   const { program, connection } = chain();
   const key = rxAddress(slug);

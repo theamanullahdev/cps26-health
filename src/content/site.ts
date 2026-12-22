@@ -4,6 +4,7 @@ export const site = {
   description: "AI-safe authorization for health money and medicine. Every payout traces to a verified doctor's order.",
   nav: [
     { href: "/#how", label: "How it works" },
+    { href: "/doctor", label: "Doctor" },
     { href: "/verify", label: "Pharmacy check" },
     { href: "/fund", label: "Donor trace" },
     { href: "/try", label: "Try to trick it", primary: true },

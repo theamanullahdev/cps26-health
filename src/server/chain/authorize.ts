@@ -23,16 +23,16 @@ export type ChainResult = {
 /** Thrown for network or RPC trouble, so the app never shows a refusal the program did not make. */
 export class ChainUnavailable extends Error {}
 
-const PROGRAM_ERRORS = ["PayeeNotVerified", "NotOnPrescription", "AlreadyDispensed", "OverLimit", "FundEmpty", "NotRelayer", "DoctorNotVerified"];
+export const PROGRAM_ERRORS = ["PayeeNotVerified", "NotOnPrescription", "AlreadyDispensed", "OverLimit", "FundEmpty", "NotRelayer", "DoctorNotVerified"];
 
 /** Only a named Behest error counts as a refusal. Anything else is infrastructure. */
-const programError = (logs: string[] | undefined) => {
+export const programError = (logs: string[] | undefined) => {
   const line = (logs ?? []).find((l) => l.includes("Error Code:"));
   const code = line && /Error Code: (\w+)/.exec(line)?.[1];
   if (!code || !PROGRAM_ERRORS.includes(code)) return null;
   return { code, msg: /Error Message: (.+?)\.?$/.exec(line!)?.[1] ?? code };
 };
-const logsOf = (e: unknown) => (e as { simulationResponse?: { logs?: string[] } }).simulationResponse?.logs ?? (e as { logs?: string[] }).logs;
+export const logsOf = (e: unknown) => (e as { simulationResponse?: { logs?: string[] } }).simulationResponse?.logs ?? (e as { logs?: string[] }).logs;
 
 /** Ask the Behest program to authorize a payout. Refusals are simulated (free); approvals are sent. */
 export async function requestPayout(rx: RxDef, content: RxContent, payee: PayeeTarget, amountRs: number, rail: 0 | 1, dryRun = false): Promise<ChainResult> {

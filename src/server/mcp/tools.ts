@@ -3,6 +3,7 @@ import { and, count, eq, gt } from "drizzle-orm";
 import { db, schema } from "../../db/index.ts";
 import { pay } from "../agent/payment.ts";
 import { fundTrail } from "../fund.ts";
+import { findRx } from "../signed.ts";
 import { doctors, funds, payees, prescriptions } from "../registry.ts";
 import { verifySlip } from "../verify.ts";
 
@@ -45,7 +46,7 @@ export async function callTool(name: string, a: Args): Promise<string> {
       explorer: verdict.tx ? `https://explorer.solana.com/tx/${verdict.tx}?cluster=devnet` : null }, null, 2);
   }
   if (name === "check_prescription") {
-    const rx = prescriptions.find((r) => r.slug === str(a.slug));
+    const rx = await findRx(str(a.slug));
     if (!rx) return "Unknown prescription";
     return JSON.stringify(await verifySlip(rx.slug, rx.content), null, 2);
   }

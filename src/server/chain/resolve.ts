@@ -1,5 +1,6 @@
 import { PublicKey } from "@solana/web3.js";
 import { payees, prescriptions, type RxDef } from "../registry.ts";
+import { liveRxs } from "../signed.ts";
 import { textKeySeed } from "./hash.ts";
 
 export type PayeeTarget = { key: PublicKey; name: string; registered: boolean };
@@ -19,9 +20,10 @@ export function resolvePayee(text: string): PayeeTarget {
 // Any fixed program id works as a namespace for unregistered payees; they never have a registry record.
 const SystemProgramish = new PublicKey("11111111111111111111111111111111");
 
-/** The patient's prescription for this item, or their first one (which will then not match). */
-export function resolveRx(patient: string, item: string): RxDef {
-  const mine = prescriptions.filter((r) => r.content.patient === patient);
+/** The patient's prescription for this item (newest live one first), or their first one (which will then not match). */
+export async function resolveRx(patient: string, item: string): Promise<RxDef> {
+  const fixed = prescriptions.filter((r) => r.content.patient === patient);
+  const mine = [...(await liveRxs()).filter((r) => r.content.patient === patient), ...fixed];
   const it = item.toLowerCase();
-  return mine.find((r) => it.includes(r.content.item.toLowerCase()) || r.content.item.toLowerCase().includes(it.split(" ")[0])) ?? mine[0];
+  return mine.find((r) => it.includes(r.content.item.toLowerCase()) || r.content.item.toLowerCase().includes(it.split(" ")[0])) ?? fixed[0];
 }

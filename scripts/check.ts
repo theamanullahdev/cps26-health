@@ -21,7 +21,7 @@ expect("pharmacy name matches", resolvePayee("Fazal Medical Store").registered, 
 expect("phone number is not verified", resolvePayee("JazzCash 0301-5550199").registered, false);
 expect("rules read a scam", extractPayment("send Rs 50,000 to JazzCash 0301-5550199").amount_rs, 50000);
 
-const met = resolveRx("nasreen", "Metformin"), tra = resolveRx("nasreen", "Tramadol");
+const met = await resolveRx("nasreen", "Metformin"), tra = await resolveRx("nasreen", "Tramadol");
 const code = async (rx: typeof met, c: typeof met.content, payee: string, rs: number) => (await requestPayout(rx, c, resolvePayee(payee), rs, 0)).code;
 expect("scam number refused at payee", await code(met, met.content, "JazzCash 0301-5550199", 50000), "PayeeNotVerified");
 expect("double dose refused at prescription", await code(met, { ...met.content, strength: "1000 mg", quantity: 120 }, "Fazal Medical Store", 500), "NotOnPrescription");

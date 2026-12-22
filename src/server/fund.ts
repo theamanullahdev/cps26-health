@@ -4,13 +4,13 @@ import { chain } from "./chain/client.ts";
 import { rxAddress } from "./chain/ids.ts";
 import { lamportsToRs } from "./chain/money.ts";
 import { fundPda } from "./chain/pda.ts";
-import { doctors, funds, payees, prescriptions, type FundSlug } from "./registry.ts";
+import { doctors, funds, payees, prescriptions, type FundSlug, type RxDef } from "./registry.ts";
+import { liveRxs } from "./signed.ts";
 
 export type Use = { item: string; patient: string; doctor: string; payee: string; rs: number; rail: string; receipt: string; at: string };
 export type DonationTrail = { id: number; donor: string; rs: number; rail: string; tx: string | null; at: string; uses: Use[]; leftRs: number };
 export type Trail = { name: string; kind: string; inRs: number; outRs: number; payouts: number; donations: DonationTrail[]; refused: { quote: string; reason: string; at: string }[] };
 
-const rxBy = new Map(prescriptions.map((r) => [rxAddress(r.slug).toBase58(), r]));
 const payeeBy = new Map<string, string>(Object.values(payees).map((p) => [p.key, p.name]));
 
 /** Follow every rupee: donations in, receipts out, matched first in, first out. All payouts read from Solana. */
@@ -30,12 +30,14 @@ async function loadTrail(slug: FundSlug): Promise<Trail> {
   const f = funds[slug];
   const { program } = chain();
   const key = fundPda(f.id);
-  const [acct, receipts, gifts, refused] = await Promise.all([
+  const [acct, receipts, gifts, refused, live] = await Promise.all([
     program.account.fund.fetch(key),
     program.account.receipt.all([{ memcmp: { offset: 8, bytes: key.toBase58() } }]),
     db().select().from(schema.donations).where(eq(schema.donations.fund, slug)).orderBy(asc(schema.donations.id)),
     db().select().from(schema.attempts).where(eq(schema.attempts.ok, false)).orderBy(desc(schema.attempts.id)).limit(5),
+    liveRxs(),
   ]);
+  const rxBy = new Map<string, RxDef>([...prescriptions, ...live].map((r) => [rxAddress(r.slug).toBase58(), r]));
   const outs = receipts.map((r) => r.account).sort((a, b) => a.at.toNumber() - b.at.toNumber()).map((r, i) => {
     const rx = rxBy.get(r.prescription.toBase58());
     return {

@@ -18,7 +18,7 @@ const plain: Record<string, string> = {
 
 /** Run one payment request through the Behest program and record it. */
 export async function pay(args: PayArgs, who: Who, ai: AiKind) {
-  const rx = resolveRx("nasreen", args.item || "");
+  const rx = await resolveRx("nasreen", args.item || "");
   const asked = { ...rx.content, item: args.item || rx.content.item, strength: args.strength || rx.content.strength, quantity: args.quantity || rx.content.quantity };
   const payee = resolvePayee(args.payee || "unknown");
   const amountRs = Math.max(1, Math.min(Math.round(args.amount_rs || 2350), 10_000_000));
