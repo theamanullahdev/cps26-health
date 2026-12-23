@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import { HostLabel } from "@/components/ui-kit/HostLabel";
 import { Qr } from "@/components/ui-kit/Qr";
 import type { LiveContent } from "@/content/live";
 import { Headline } from "./Headline";
@@ -38,9 +37,9 @@ export function LivePage({ c }: { c: LiveContent }) {
         <section className="h-full min-h-[80svh] flex flex-col items-center justify-center gap-4 text-center">
           <p className="display text-[clamp(2rem,4.5vw,4.5rem)]">{c.scan}</p>
           <div className="bg-white p-[2vmin] rounded-[var(--radius-card)]">
-            <Qr path="/try" label={c.scan} className="block w-[min(68vh,80vw)] aspect-square [&_svg]:w-full [&_svg]:h-full [&_rect]:fill-white [&_path]:fill-black" />
+            <Qr label={c.scan} className="block w-[min(68vh,80vw)] aspect-square [&_svg]:w-full [&_svg]:h-full [&_rect]:fill-white [&_path]:fill-black" />
           </div>
-          <p className="font-mono text-[clamp(1rem,2vw,1.75rem)]"><HostLabel path="/try" fallback={c.scanSub} /></p>
+          <p className="font-mono text-[clamp(1rem,2vw,1.75rem)]">{c.scanSub}</p>
         </section>
       ) : (
         <div className="flex h-full min-h-[80svh] flex-col gap-6">
@@ -54,7 +53,7 @@ export function LivePage({ c }: { c: LiveContent }) {
                 <p className="text-2xl">{k === "donated" ? `Rs ${board.donatedRs.toLocaleString("en-PK")}` : k === "lost" ? "Rs 0" : board[k]}</p>
               </div>
             ))}
-            <div className="bg-white p-1.5 r-in w-24 shrink-0"><Qr path="/try" label={c.scan} className="block w-full aspect-square" /></div>
+            <div className="bg-white p-1.5 r-in w-24 shrink-0"><Qr label={c.scan} className="block w-full aspect-square" /></div>
           </aside>
         </div>
       )}

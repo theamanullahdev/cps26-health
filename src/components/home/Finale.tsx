@@ -20,7 +20,7 @@ export function Finale({ c, footer }: { c: HomeContent["finale"]; footer: string
           <Button size="xl" className="mt-8 bg-ink text-lime hover:bg-ink/90" nativeButton={false} render={<Link href={c.href} />}>{c.cta} →</Button>
         </div>
         <div className="hidden rounded-card bg-ink p-3 [--pad:12px] md:block">
-          <Qr path={c.href} label={c.qrLabel} className="r-in size-56 overflow-hidden bg-white" />
+          <Qr label={c.qrLabel} className="r-in size-56 overflow-hidden bg-white" />
           <p className="mt-2 text-center text-sm font-bold uppercase tracking-wider text-lime">{c.qrLabel}</p>
         </div>
       </div>

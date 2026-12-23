@@ -1,6 +1,8 @@
 export const site = {
   name: "Behest",
   tagline: "At whose behest?",
+  /** The one QR destination everywhere: the live chat, never localhost. */
+  tryUrl: "https://behestcare.vercel.app/try",
   description: "AI-safe authorization for health money and medicine. Every payout traces to a verified doctor's order.",
   // at: the screen width from which a link sits in the bar; below it, it moves into "More". Phones list everything in the menu.
   nav: [
